@@ -1,36 +1,136 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tanaghum | تناغم
+
+**Where teams work in harmony.**
+
+Tanaghum is a project and task management application designed to help small software teams organize their work, collaborate, and stay aligned.
+
+> **Status:** In Development
+
+## Project Overview
+
+Tanaghum is being built as a full-stack web application with a focus on maintainable architecture, secure access control, and a clear user experience.
+
+The planned product scope includes:
+
+- Project creation and management.
+- Project membership and role-based permissions.
+- Task creation, assignment, and status tracking.
+- Public and private project visibility.
+- In-app notifications.
+- Arabic and English language support.
+- Light and dark themes.
+
+These are planned product capabilities; implementation is progressing incrementally.
+
+## Technology Stack
+
+| Technology           | Purpose                                  |
+| -------------------- | ---------------------------------------- |
+| Next.js (App Router) | Application framework                    |
+| React                | User interface                           |
+| TypeScript           | Type safety                              |
+| Tailwind CSS         | Styling                                  |
+| Supabase             | Backend services and PostgreSQL database |
+| Supabase Auth        | Authentication                           |
+| Zod                  | Schema validation                        |
+| next-intl            | Internationalization                     |
+| next-themes          | Theme management                         |
+| Lucide React         | Icons                                    |
+
+## Architecture
+
+Tanaghum follows a feature-based architecture and a server-first development approach.
+
+The application is organized around distinct feature modules, with shared components and infrastructure separated from feature-specific code.
+
+The approved architecture specification is available in:
+
+`docs/01-architecture.md`
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+- A Supabase project
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/devmuhammadadam/tanaghum.git
+cd tanaghum
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create your local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Configure the required environment variables in `.env.local` using your own Supabase project credentials.
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command         | Description                      |
+| --------------- | -------------------------------- |
+| `npm run dev`   | Start the development server     |
+| `npm run build` | Build the production application |
+| `npm run start` | Start the production server      |
+| `npm run lint`  | Run ESLint                       |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+├── app/
+├── components/
+│   ├── shared/
+│   └── ui/
+├── features/
+│   ├── auth/
+│   ├── projects/
+│   ├── tasks/
+│   └── notifications/
+├── i18n/
+└── lib/
+    ├── supabase/
+    └── utils/
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+docs/
+messages/
+supabase/
+└── migrations/
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Development Roadmap
 
-## Deploy on Vercel
+Development is organized into documented stages, starting with project initialization and architecture, followed by database design, backend foundations, and core application features.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See the project documentation for the approved architecture and implementation decisions.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Author
+
+**Muhammad Adam**
+
+- GitHub: [@devmuhammadadam](https://github.com/devmuhammadadam)
+
+---
+
+Tanaghum — Where teams work in harmony.
