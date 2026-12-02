@@ -1,4 +1,5 @@
 # 01 — System Architecture
+
 # Tanaghum | تناغم
 
 **Tagline:** Where teams work in harmony
@@ -16,7 +17,7 @@
 
 Tanaghum is a web-based project and task management application designed to help teams organize their projects, collaborate effectively, manage tasks, and follow their progress.
 
-The application provides independent projects, project membership, role-based permissions, task management, real-time in-app notifications, and user settings.
+The application is built around independent projects, project membership, role-based permissions, task management, task comments, real-time in-app notifications, and user settings.
 
 Tanaghum aims to provide a professional, secure, responsive, and multilingual experience through a modern full-stack architecture.
 
@@ -30,10 +31,13 @@ The MVP consists of the following main areas:
 4. Independent Project Management.
 5. Project Membership and Role Management.
 6. Task Management.
-7. Real-time In-App Notifications.
-8. User Settings.
-9. Arabic and English Localization.
-10. Light and Dark Themes.
+7. Task Comments.
+8. Real-time In-App Notifications.
+9. User Settings.
+10. Arabic and English Localization.
+11. Light and Dark Themes.
+
+These areas define the intended MVP scope. Their implementation and verification are tracked independently through the project development stages.
 
 ## 1.3 Core Architectural Principles
 
@@ -50,28 +54,30 @@ The MVP consists of the following main areas:
 
 # 2. Technology Stack
 
-| Category | Technology |
-|---|---|
-| Framework | Next.js — App Router |
-| Language | TypeScript |
-| UI Library | React |
-| Styling | Tailwind CSS |
-| Backend Platform | Supabase |
-| Database | PostgreSQL |
-| Authentication | Supabase Auth |
-| Server Integration | @supabase/ssr |
-| Supabase Client | @supabase/supabase-js |
-| Real-Time Communication | Supabase Realtime |
-| Validation | Zod |
-| Internationalization | next-intl |
-| Theme Management | next-themes |
-| Icons | lucide-react |
-| UI Components | shadcn/ui with Base UI |
-| Code Quality | ESLint |
-| Version Control | Git and GitHub |
-| Deployment | Vercel |
+| Category                | Technology             |
+| ----------------------- | ---------------------- |
+| Framework               | Next.js — App Router   |
+| Language                | TypeScript             |
+| UI Library              | React                  |
+| Styling                 | Tailwind CSS           |
+| Backend Platform        | Supabase               |
+| Database                | PostgreSQL             |
+| Authentication          | Supabase Auth          |
+| Server Integration      | @supabase/ssr          |
+| Supabase Client         | @supabase/supabase-js  |
+| Real-Time Communication | Supabase Realtime      |
+| Validation              | Zod                    |
+| Internationalization    | next-intl              |
+| Theme Management        | @teispace/next-themes  |
+| Icons                   | lucide-react           |
+| UI Components           | shadcn/ui with Base UI |
+| Code Quality            | ESLint                 |
+| Version Control         | Git and GitHub         |
+| Deployment              | Vercel                 |
 
-Use compatible stable package versions during initialization and document the actual installed versions.
+Use compatible stable package versions during implementation.
+
+The actual installed versions are defined by `package.json` and `package-lock.json`. These files are the source of truth for the project's installed dependencies.
 
 ---
 
@@ -81,7 +87,7 @@ Use compatible stable package versions during initialization and document the ac
 
 Tanaghum follows a Feature-Based Architecture combined with the Next.js Server-First paradigm.
 
-Business features are isolated inside `src/features/`, rather than grouping all application logic exclusively by technical type.
+Business features are organized inside `src/features/`, rather than grouping all application logic exclusively by technical type.
 
 Each feature is responsible for its own:
 
@@ -91,6 +97,8 @@ Each feature is responsible for its own:
 - Feature-specific utilities and business logic.
 
 Shared infrastructure and reusable UI components remain outside individual features.
+
+The feature-based structure is the target organizational approach for the application as features are implemented. It does not imply that all feature modules already exist in the current codebase.
 
 ## 3.2 Application Layers
 
@@ -186,7 +194,7 @@ These routes handle user authentication and registration.
 
 ## 4.3 Dashboard Routes
 
-All dashboard routes require authentication.
+Dashboard routes require authentication unless a specific route or resource is explicitly designed for public read-only access.
 
 - `/[locale]/dashboard` — Overview of the user's projects and relevant activity.
 - `/[locale]/projects` — List of projects available to the authenticated user, with appropriate public-project discovery.
@@ -194,9 +202,11 @@ All dashboard routes require authentication.
 - `/[locale]/notifications` — Notification center.
 - `/[locale]/settings` — User preferences and account settings.
 
+Public projects may be viewed by non-members according to the project's visibility rules. Protected operations and private project content must remain inaccessible to unauthorized users.
+
 Route groups are used to organize marketing, authentication, and protected dashboard layouts without unnecessarily changing public URLs.
 
-Protected routes must verify the user's authenticated session on the server.
+Protected routes must verify the user's authenticated session on the server. Public project access must be handled separately from authenticated member operations.
 
 ---
 
@@ -228,20 +238,20 @@ Profiles contain the information needed by the application, such as:
 - Avatar information where implemented.
 - Relevant timestamps.
 
-The exact profile fields will be defined in `02-database-schema.md`.
+The exact profile fields are defined in `02-database-schema.md`.
 
 ## 5.3 Demo Account
 
-A single shared demo account will be available for reviewers.
+A single shared demo account is planned for reviewers.
 
-**Demo credentials:**
+**Planned demo credentials:**
 
 - Email: `demo@tanaghum.app`
 - Password: `Demo1234!`
 
 Requirements:
 
-- The account must be provisioned in Supabase Auth.
+- The account must be provisioned in Supabase Auth before demo access is announced as available.
 - Its associated profile and initial demonstration data must be prepared.
 - Reviewers must be able to access the same shared account.
 - The demo account must not require reviewers to create their own accounts.
@@ -251,6 +261,8 @@ Requirements:
 The demo account is shared, so changes made by one reviewer may be visible to other reviewers.
 
 A separate data-reset or read-only mechanism is not included in the MVP unless introduced as an additional requirement.
+
+The existence of this specification does not mean that the demo account has already been provisioned.
 
 ---
 
@@ -269,7 +281,7 @@ Each project independently maintains:
 - Project owner.
 - Project members.
 - Member roles.
-- Tasks.
+- Tasks and their comments.
 - Relevant notifications.
 
 Membership in one project does not automatically grant membership in another project.
@@ -278,11 +290,18 @@ Membership in one project does not automatically grant membership in another pro
 
 Every project has one of two visibility settings:
 
+- `public`
+- `private`
+
+New projects are **Public by default**.
+
 ### Public Projects
 
 - Can be discovered and viewed by visitors and authenticated non-members.
 - Project information and task content are available for reading.
+- Public project comments are also available for reading.
 - Non-members cannot create or modify tasks.
+- Non-members cannot create, edit, or delete comments.
 - Non-members cannot manage project members.
 - Non-members cannot change project settings.
 - Non-members cannot perform other write operations.
@@ -291,14 +310,14 @@ Every project has one of two visibility settings:
 
 - Are visible only to authorized project members.
 - Are not discoverable by unauthorized users.
-- Their project information, members, and tasks are inaccessible to non-members.
+- Their project information, members, tasks, and comments are inaccessible to non-members.
 - Access must be enforced by RLS, not only by frontend route checks.
 
 ### Visibility Inheritance
 
-A public project allows non-members to read its project content, including its tasks, without granting them membership or write permissions.
+A public project allows non-members to read its project content, including its tasks and comments, without granting them membership or write permissions.
 
-A private project exposes no project content to non-members.
+A private project exposes no project content to non-members, including its tasks and comments.
 
 Changing a project from public to private must immediately prevent unauthorized non-members from accessing its content through subsequent authorized database requests.
 
@@ -320,6 +339,8 @@ Roles are assigned independently within each project.
 
 A user can have different roles in different projects.
 
+The user who creates a project becomes its initial Owner.
+
 ## 7.2 Owner Permissions
 
 The Owner has the highest authority within the project.
@@ -332,6 +353,7 @@ The Owner can:
 - Assign and change eligible member roles.
 - Transfer project ownership.
 - Manage all project tasks.
+- Delete any task comment within the project.
 
 Ownership restrictions:
 
@@ -349,6 +371,7 @@ The Admin can:
 - Manage project members within the permitted role boundaries.
 - Manage project tasks.
 - Assign tasks and update task details.
+- Delete any task comment within the project.
 
 The Admin cannot:
 
@@ -367,6 +390,8 @@ The Member can:
 - Edit tasks assigned to them.
 - Edit tasks created by them.
 - Update the status of tasks they are authorized to edit.
+- Create task comments.
+- Edit and delete their own comments.
 
 The Member cannot:
 
@@ -375,23 +400,24 @@ The Member cannot:
 - Transfer project ownership.
 - Modify project ownership.
 - Manage project-level settings.
+- Delete another member's comments.
 
 ## 7.5 Task Permission Rules
 
 Task permissions are evaluated independently from project visibility.
 
-| Operation | Owner | Admin | Member |
-|---|---|---|---|
-| View project tasks | Yes | Yes | Yes |
-| Create tasks | Yes | Yes | Yes |
-| View all tasks | Yes | Yes | Yes |
-| Edit any task | Yes | Yes | No |
-| Edit assigned tasks | Yes | Yes | Yes |
-| Edit tasks created by the member | Yes | Yes | Yes |
-| Update authorized task status | Yes | Yes | Yes |
-| Manage project members | Yes | Yes, within role restrictions | No |
-| Transfer ownership | Yes | No | No |
-| Delete project | No | No | No |
+| Operation                        | Owner | Admin                         | Member |
+| -------------------------------- | ----- | ----------------------------- | ------ |
+| View project tasks               | Yes   | Yes                           | Yes    |
+| Create tasks                     | Yes   | Yes                           | Yes    |
+| View all tasks                   | Yes   | Yes                           | Yes    |
+| Edit any task                    | Yes   | Yes                           | No     |
+| Edit assigned tasks              | Yes   | Yes                           | Yes    |
+| Edit tasks created by the member | Yes   | Yes                           | Yes    |
+| Update authorized task status    | Yes   | Yes                           | Yes    |
+| Manage project members           | Yes   | Yes, within role restrictions | No     |
+| Transfer ownership               | Yes   | No                            | No     |
+| Delete project                   | No    | No                            | No     |
 
 For Members, editing a task is allowed when either:
 
@@ -435,7 +461,7 @@ Each task includes the relevant information required for management, such as:
 - Creation timestamp.
 - Update timestamp.
 
-The exact database fields will be specified in `02-database-schema.md`.
+The exact database fields are specified in `02-database-schema.md`.
 
 ## 8.2 Task Operations
 
@@ -478,6 +504,25 @@ For the MVP:
 - Ensure the interface works correctly in both RTL and LTR layouts.
 - Filtering can be handled client-side when the amount of data makes this practical.
 
+## 8.6 Task Comments
+
+Users can collaborate on tasks through comments.
+
+The MVP includes:
+
+- Viewing comments associated with an accessible task.
+- Creating comments by authorized project members.
+- Editing one's own comments.
+- Deleting one's own comments.
+- Allowing project owners and admins to delete any comment.
+- Allowing visitors to read comments on public projects without write access.
+
+Comment access follows the visibility of the associated project.
+
+Private-project comments are available only to authorized project members. Public-project visitors have read-only access.
+
+Detailed comment authorization rules are defined in `02-database-schema.md`.
+
 ---
 
 # 9. Notifications
@@ -507,7 +552,7 @@ The MVP includes:
 
 The initial notification system covers relevant project activity, including:
 
-- Project membership invitations or additions.
+- Project membership additions or changes.
 - Project membership and role changes.
 - Task assignment.
 - Relevant task updates.
@@ -556,6 +601,10 @@ Users can select:
 
 The selected locale must be applied consistently throughout the application.
 
+The initial localization foundation supports English and Arabic routing and browser-language detection. A manual language selector and persistent user-selected language preference will be implemented as part of the application interface.
+
+Once a user makes a manual language selection, it must take precedence over automatic browser-language detection.
+
 ## 10.2 Theme Preference
 
 Users can select:
@@ -565,6 +614,10 @@ Users can select:
 - System preference, where supported.
 
 Theme selection must be applied consistently across pages and reusable components.
+
+The current theme foundation supports light, dark, and system modes through the theme provider. Manual theme controls will be provided through the application interface.
+
+A manual theme selection must take precedence over system preference and remain persistent across visits.
 
 ## 10.3 Profile Settings
 
@@ -588,12 +641,19 @@ Supported locales:
 Requirements:
 
 - Locale-based routing.
-- English is the default locale unless explicitly changed during implementation.
+- English is the default locale.
+- Browser-language detection is supported.
 - Arabic uses RTL direction.
 - English uses LTR direction.
 - All user-facing interface text must be localized.
 - Avoid hardcoded UI strings in feature components.
 - Translation dictionaries are maintained separately.
+
+The current routing foundation uses the English default locale, supports locale detection, and disables the locale cookie.
+
+The application also includes browser-language synchronization. Its behavior depends on browser support for the `languagechange` event.
+
+A future manual language selection must take precedence over automatic browser-language detection.
 
 ## 11.2 Direction Handling
 
@@ -606,7 +666,7 @@ Direction must be applied at the document level and respected by the entire inte
 
 ## 11.3 Theming
 
-Use `next-themes`.
+Use `@teispace/next-themes`.
 
 Supported modes:
 
@@ -620,7 +680,10 @@ Requirements:
 - Prevent unnecessary theme flashes.
 - Maintain sufficient contrast.
 - Ensure reusable components support both themes.
-- Persist the user's preference where appropriate.
+- Persist manual theme preferences.
+- Follow system preference when the user has not selected a manual preference.
+
+The theme provider is configured to support class-based theming, local persistence, and system preference synchronization.
 
 ## 11.4 RTL and Responsive Design
 
@@ -636,26 +699,17 @@ Requirements:
 
 Supabase PostgreSQL is the primary application database.
 
-The initial database design includes five core tables.
+The complete database schema, relational model, constraints, indexes, functions, triggers, and Row Level Security policies are documented in `02-database-schema.md`.
 
-| Table | Responsibility |
-|---|---|
-| `profiles` | User profile information linked to Supabase Auth |
-| `projects` | Independent projects and their visibility |
-| `project_members` | Project membership and role assignments |
-| `tasks` | Project tasks, creators, and assignees |
-| `notifications` | Persistent user-specific notifications |
+This architecture document defines the application's database responsibilities and security boundaries without duplicating the database schema.
 
 ## 12.1 Database Relationships
 
-- A profile corresponds to an authenticated Supabase user.
-- A project has an owner.
-- A project can have multiple members.
-- A user can belong to multiple independent projects.
-- A project can contain multiple tasks.
-- Each task belongs to one project.
-- Each task has a creator and may have an assignee.
-- A user can receive multiple notifications.
+The application uses an independent project-based model.
+
+Projects contain their own members, tasks, and task comments. Notifications are associated with their intended recipients and may reference relevant application activity.
+
+The detailed relational model is maintained in `02-database-schema.md`.
 
 ## 12.2 Database Requirements
 
@@ -679,6 +733,7 @@ Policies must enforce:
 - Project membership checks.
 - Project role permissions.
 - Task creator and assignee permissions.
+- Task comment access according to the associated project's visibility and the user's permissions.
 - Notification recipient isolation.
 - Protection against unauthorized role changes.
 - Protection against unauthorized ownership transfers.
@@ -692,7 +747,7 @@ Any `SECURITY DEFINER` function must:
 - Avoid exposing unnecessary privileges.
 - Be granted only to the required roles.
 
-The complete table definitions, constraints, indexes, functions, and RLS policies belong in `02-database-schema.md`.
+The complete database definitions and security policies belong in `02-database-schema.md`.
 
 ---
 
@@ -751,17 +806,22 @@ The application must:
 - Restrict private project data to authorized members.
 - Keep public projects read-only for non-members.
 - Restrict task edits according to creator, assignee, and project role.
+- Restrict task comment operations according to project visibility, author identity, and project role.
 - Restrict notification access to the intended recipient.
 - Avoid exposing sensitive information in error messages.
 - Protect secrets through environment variables.
 
 Security must be tested at the database level as well as at the application level.
 
+The database foundation and its initial RLS policies have been implemented and tested against the dedicated test Supabase project. Application-level authorization and feature-specific security checks remain part of the subsequent implementation work.
+
 ---
 
 # 15. Proposed Project Folder Structure
 
-The initial structure is organized as follows:
+The project uses a localized Next.js App Router structure.
+
+The following represents the intended organization as features are implemented. It distinguishes the existing foundation from feature modules that will be added during development.
 
 ```text
 tanaghum/
@@ -776,7 +836,6 @@ tanaghum/
 │   │
 │   ├── app/
 │   │   ├── [locale]/
-│   │   │   │
 │   │   │   ├── (marketing)/
 │   │   │   │   └── page.tsx
 │   │   │   │
@@ -798,17 +857,16 @@ tanaghum/
 │   │   │   │   └── settings/
 │   │   │   │       └── page.tsx
 │   │   │   │
-│   │   │   └── layout.tsx
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
 │   │   │
-│   │   ├── globals.css
-│   │   └── layout.tsx
+│   │   └── globals.css
 │   │
 │   ├── components/
 │   │   ├── ui/
 │   │   └── shared/
 │   │
 │   ├── features/
-│   │   │
 │   │   ├── auth/
 │   │   │   ├── components/
 │   │   │   ├── actions/
@@ -827,6 +885,12 @@ tanaghum/
 │   │   │   ├── schemas/
 │   │   │   └── lib/
 │   │   │
+│   │   ├── comments/
+│   │   │   ├── components/
+│   │   │   ├── actions/
+│   │   │   ├── schemas/
+│   │   │   └── lib/
+│   │   │
 │   │   └── notifications/
 │   │       ├── components/
 │   │       ├── actions/
@@ -837,7 +901,9 @@ tanaghum/
 │   │   ├── supabase/
 │   │   └── utils/
 │   │
-│   └── i18n/
+│   ├── i18n/
+│   │
+│   └── proxy.ts
 │
 ├── supabase/
 │   ├── migrations/
@@ -847,11 +913,25 @@ tanaghum/
 ├── .gitignore
 ├── next.config.ts
 ├── package.json
-├── tsconfig.json
-└── README.md
+└── tsconfig.json
 ```
 
-This structure is the initial organizational baseline. Additional files and modules may be introduced when justified by implementation needs.
+The current foundation includes:
+
+- `src/app/[locale]/layout.tsx`
+- `src/app/[locale]/page.tsx`
+- `src/app/globals.css`
+- `src/components/providers.tsx`
+- `src/components/locale-preference-sync.tsx`
+- `src/i18n/`
+- `src/proxy.ts`
+- `messages/en.json`
+- `messages/ar.json`
+- `supabase/migrations/`
+
+Feature modules, route groups, and additional infrastructure files will be introduced as justified by implementation needs.
+
+This structure is an organizational baseline, not a requirement to create every listed directory in advance.
 
 ---
 
@@ -869,7 +949,7 @@ Supabase configuration must distinguish between:
 
 Never expose server-only credentials through `NEXT_PUBLIC_` variables.
 
-The exact environment variables will be documented in `.env.example` and `README.md`.
+The exact environment variables are documented in `.env.example` and `README.md`.
 
 ---
 
@@ -877,33 +957,37 @@ The exact environment variables will be documented in `.env.example` and `README
 
 ## 17.1 Included in MVP
 
-| Feature | Included |
-|---|---|
-| Public landing page | Yes |
-| User registration and login | Yes |
-| Shared demo account | Yes |
-| User profiles | Yes |
-| Dashboard | Yes |
-| Independent projects | Yes |
-| Public/private project visibility | Yes |
-| Project membership | Yes |
-| Owner/Admin/Member roles | Yes |
-| Ownership transfer | Yes |
-| Task creation and management | Yes |
-| Task assignment | Yes |
-| Task permissions | Yes |
-| Kanban-style presentation | Yes |
-| Task filters | Yes |
-| In-app notifications | Yes |
-| Persistent notification history | Yes |
-| Supabase Realtime notifications | Yes |
-| Notification read/unread state | Yes |
-| User settings | Yes |
-| Arabic and English | Yes |
-| RTL and LTR | Yes |
-| Light and dark themes | Yes |
-| Responsive UI | Yes |
-| Database RLS | Yes |
+| Feature                           | Included |
+| --------------------------------- | -------- |
+| Public landing page               | Yes      |
+| User registration and login       | Yes      |
+| Shared demo account               | Yes      |
+| User profiles                     | Yes      |
+| Dashboard                         | Yes      |
+| Independent projects              | Yes      |
+| Public/private project visibility | Yes      |
+| Public default project visibility | Yes      |
+| Project membership                | Yes      |
+| Owner/Admin/Member roles          | Yes      |
+| Ownership transfer                | Yes      |
+| Task creation and management      | Yes      |
+| Task assignment                   | Yes      |
+| Task permissions                  | Yes      |
+| Task comments                     | Yes      |
+| Kanban-style presentation         | Yes      |
+| Task filters                      | Yes      |
+| In-app notifications              | Yes      |
+| Persistent notification history   | Yes      |
+| Supabase Realtime notifications   | Yes      |
+| Notification read/unread state    | Yes      |
+| User settings                     | Yes      |
+| Arabic and English                | Yes      |
+| RTL and LTR                       | Yes      |
+| Light and dark themes             | Yes      |
+| Responsive UI                     | Yes      |
+| Database RLS                      | Yes      |
+
+The table describes the agreed MVP scope. It does not indicate that every listed feature has already been implemented.
 
 ## 17.2 Explicitly Out of Scope
 
@@ -949,6 +1033,10 @@ At minimum, verify:
 - Public/private visibility.
 - Role-based project operations.
 - Task creator and assignee permissions.
+- Comment visibility for public and private projects.
+- Comment creation restrictions for public non-members.
+- Comment author editing and deletion permissions.
+- Owner/admin comment deletion permissions.
 - Unauthorized access attempts.
 - Notification isolation.
 - Real-time notification updates.
@@ -962,7 +1050,7 @@ Security-critical operations require explicit negative tests to verify that unau
 
 Development is divided into five documented stages aligned with the five project documents.
 
-Each completed stage must include:
+Each completed feature or milestone must include:
 
 1. Implementation.
 2. Verification.
@@ -972,6 +1060,8 @@ Each completed stage must include:
 6. Git push to the remote repository.
 
 Do not postpone all commits until the end of the project.
+
+Keep implementation commits separate from documentation commits when practical, and ensure each commit accurately represents the work it contains.
 
 ---
 
@@ -997,7 +1087,11 @@ Deployment requirements include:
 - Successful production build.
 - Verification of public and protected routes.
 
-Never apply database migrations to a different Supabase project than the one explicitly selected for the deployment.
+Development migrations and database verification must target the explicitly selected test Supabase project.
+
+Never apply database migrations to a different Supabase project than the one explicitly selected for the operation.
+
+Production database changes require explicit approval before execution.
 
 ---
 
@@ -1021,56 +1115,62 @@ These features must be evaluated independently and should not delay the defined 
 
 # 21. Architecture Decisions Summary
 
-| Decision | Final Choice |
-|---|---|
-| Product name | Tanaghum |
-| Product tagline | Where teams work in harmony |
-| Application model | Independent projects |
-| Workspace layer | Not included |
-| Architecture | Feature-Based |
-| Rendering approach | Server-First |
-| Framework | Next.js App Router |
-| Language | TypeScript |
-| Database | Supabase PostgreSQL |
-| Authentication | Supabase Auth |
-| Authorization | RLS + server-side checks |
-| Project visibility | Public / Private |
-| Project roles | Owner / Admin / Member |
-| Ownership transfer | Supported |
-| Project deletion | Not allowed in MVP |
-| Member task editing | Assigned tasks or tasks created by the member |
-| Task statuses | todo / in_progress / done |
-| Task priorities | low / medium / high |
-| Task board | Kanban-style, without drag-and-drop |
-| Notifications | Persistent in-app notifications |
-| Real-time updates | Supabase Realtime |
-| Email notifications | Not included |
-| Landing page | Concise and professional |
-| Settings | Included |
-| Languages | English / Arabic |
-| Text direction | LTR / RTL |
-| Themes | Light / Dark / System |
-| Demo account | One shared account |
-| Deployment | Vercel + Supabase |
+| Decision                   | Final Choice                                  |
+| -------------------------- | --------------------------------------------- |
+| Product name               | Tanaghum                                      |
+| Product tagline            | Where teams work in harmony                   |
+| Application model          | Independent projects                          |
+| Workspace layer            | Not included                                  |
+| Architecture               | Feature-Based                                 |
+| Rendering approach         | Server-First                                  |
+| Framework                  | Next.js App Router                            |
+| Language                   | TypeScript                                    |
+| Database                   | Supabase PostgreSQL                           |
+| Authentication             | Supabase Auth                                 |
+| Authorization              | RLS + server-side checks                      |
+| Project visibility         | Public / Private                              |
+| Default project visibility | Public                                        |
+| Project creator role       | Owner                                         |
+| Project roles              | Owner / Admin / Member                        |
+| Ownership transfer         | Supported                                     |
+| Project deletion           | Not allowed in MVP                            |
+| Member task editing        | Assigned tasks or tasks created by the member |
+| Task statuses              | todo / in_progress / done                     |
+| Task priorities            | low / medium / high                           |
+| Task board                 | Kanban-style, without drag-and-drop           |
+| Task comments              | Dedicated comments feature                    |
+| Notifications              | Persistent in-app notifications               |
+| Real-time updates          | Supabase Realtime                             |
+| Email notifications        | Not included                                  |
+| Landing page               | Concise and professional                      |
+| Settings                   | Included                                      |
+| Languages                  | English / Arabic                              |
+| Default locale             | English                                       |
+| Text direction             | LTR / RTL                                     |
+| Themes                     | Light / Dark / System                         |
+| Theme provider             | @teispace/next-themes                         |
+| Demo account               | One shared account                            |
+| Deployment                 | Vercel + Supabase                             |
 
 ---
 
-# 22. Document Completion Criteria
+# 22. Document Review and Completion Criteria
 
-This architecture document is considered complete when:
+This architecture document is ready for final approval when:
 
 - The product scope is clearly defined.
 - The absence of a Workspace layer is explicit.
-- Project visibility rules are documented.
+- Project visibility rules and the Public default are documented.
 - Project roles and their permissions are defined.
 - Task creator and assignee permissions are defined.
+- Task comments and their architectural permissions are documented.
 - Notification persistence and Realtime behavior are documented.
 - Landing Page and Settings are included.
 - Authentication, internationalization, and theming are specified.
 - Database responsibilities and RLS requirements are established.
-- The proposed project structure reflects the agreed features.
+- The proposed project structure reflects the current foundation and intended feature organization.
 - MVP inclusions and exclusions are explicit.
-- The document is reviewed and approved before implementation.
+- The document is reviewed and approved.
 
 ---
 
@@ -1078,4 +1178,4 @@ This architecture document is considered complete when:
 
 **Document Status:** Approved
 
-**Architecture Principle:** The implementation must follow this document. Any change to the agreed scope or permissions must be documented and approved before it is introduced.
+**Architecture Principle:** The implementation must follow this document. Any change to the agreed scope, data model, or permissions must be documented and approved before it is introduced.
