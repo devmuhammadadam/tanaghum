@@ -99,5 +99,30 @@
     "light": "فاتح",
     "dark": "داكن",
     "accountFallback": "حسابك"
+  },
+  "projects": {
+    "createTitle": "إنشاء مشروع",
+    "createDescription": "ابدأ بتنظيم عملك داخل مشروع جديد.",
+    "nameLabel": "اسم المشروع",
+    "namePlaceholder": "أدخل اسم المشروع",
+    "descriptionLabel": "الوصف",
+    "descriptionPlaceholder": "ما موضوع هذا المشروع؟ (اختياري)",
+    "visibilityLabel": "خصوصية المشروع",
+    "public": "عام",
+    "private": "خاص",
+    "createButton": "إنشاء المشروع",
+    "creating": "جارٍ إنشاء المشروع...",
+    "createdSuccessfully": "تم إنشاء المشروع بنجاح.",
+    "creationFailed": "حدث خطأ أثناء إنشاء المشروع.",
+    "nameRequired": "اسم المشروع مطلوب.",
+    "nameTooLong": "لا يمكن أن يتجاوز اسم المشروع 100 حرف.",
+    "descriptionTooLong": "لا يمكن أن يتجاوز وصف المشروع 1000 حرف.",
+    "invalidInput": "يرجى مراجعة البيانات المدخلة.",
+    "dashboardDescription": "أدر مشاريعك ونظّم أعمالك في مكان واحد.",
+    "myProjects": "مشاريعي",
+    "emptyTitle": "لا توجد مشاريع حتى الآن",
+    "emptyDescription": "أنشئ مشروعك الأول لتبدأ تنظيم أعمالك والتعاون مع فريقك.",
+    "noDescription": "لا يوجد وصف لهذا المشروع.",
+    "createdAt": "تاريخ الإنشاء: {date}"
   }
 }

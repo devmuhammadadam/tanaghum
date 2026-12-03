@@ -99,5 +99,30 @@
     "light": "Light",
     "dark": "Dark",
     "accountFallback": "Your account"
+  },
+  "projects": {
+    "createTitle": "Create a project",
+    "createDescription": "Start organizing your work in a new project.",
+    "nameLabel": "Project name",
+    "namePlaceholder": "Enter project name",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "What is this project about? (Optional)",
+    "visibilityLabel": "Project visibility",
+    "public": "Public",
+    "private": "Private",
+    "createButton": "Create project",
+    "creating": "Creating project...",
+    "createdSuccessfully": "Your project has been created successfully.",
+    "creationFailed": "Something went wrong while creating the project.",
+    "nameRequired": "Project name is required.",
+    "nameTooLong": "Project name cannot exceed 100 characters.",
+    "descriptionTooLong": "Description cannot exceed 1000 characters.",
+    "invalidInput": "Please check the entered information.",
+    "dashboardDescription": "Manage your projects and keep your work organized.",
+    "myProjects": "My projects",
+    "emptyTitle": "No projects yet",
+    "emptyDescription": "Create your first project to start organizing your work and collaborating with your team.",
+    "noDescription": "No description provided.",
+    "createdAt": "Created {date}"
   }
 }
