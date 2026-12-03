@@ -34,7 +34,7 @@ type Member = {
 
 type Props = {
   projectId: string;
-  currentRole: ProjectRole;
+  currentRole: ProjectRole | null;
   members: Member[];
 };
 
