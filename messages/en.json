@@ -123,6 +123,45 @@
     "emptyTitle": "No projects yet",
     "emptyDescription": "Create your first project to start organizing your work and collaborating with your team.",
     "noDescription": "No description provided.",
-    "createdAt": "Created {date}"
+    "createdAt": "Created {date}",
+    "details": {
+      "eyebrow": "PROJECT OVERVIEW",
+      "backToDashboard": "Back to dashboard",
+      "createdAt": "Created {date}",
+      "memberCount": "{count, plural, =0 {No members} one {# member} other {# members}}",
+      "yourRole": "Your role",
+      "publicReadOnly": "You are viewing this public project in read-only mode.",
+      "teamEyebrow": "PEOPLE",
+      "membersTitle": "Project members",
+      "membersLoadError": "We couldn't load the project members. Please try again later.",
+      "noMembers": "No members to display.",
+      "unknownMember": "Unknown member",
+      "you": "You",
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
+      },
+      "addMemberTitle": "Add a team member",
+      "addMemberDescription": "Find an existing Tanaghum user by their email address.",
+      "emailPlaceholder": "Enter email address",
+      "searchMember": "Search",
+      "addMember": "Add member",
+      "memberRoleLabel": "New member role",
+      "removeMember": "Remove",
+      "confirmRemove": "Are you sure you want to remove {name} from this project?",
+      "changeRoleFor": "Change role for {name}",
+      "candidateFound": "User found. Review the details and add them to the project.",
+      "candidateNotFound": "No eligible user was found with this email address.",
+      "candidateSearchFailed": "Unable to search for this user. Check your permissions and try again.",
+      "memberAdded": "The member was added successfully.",
+      "memberAddFailed": "Unable to add this member. They may already belong to this project or you may not have permission.",
+      "memberRemoved": "The member was removed successfully.",
+      "memberRemoveFailed": "Unable to remove this member. Check your permissions and try again.",
+      "memberRoleUpdated": "The member role was updated successfully.",
+      "memberRoleUpdateFailed": "Unable to update this member's role. Check your permissions and try again.",
+      "memberOperationFailed": "The operation could not be completed.",
+      "invalidEmail": "Please enter a valid email address."
+    }
   }
 }

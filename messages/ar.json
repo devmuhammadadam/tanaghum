@@ -123,6 +123,45 @@
     "emptyTitle": "لا توجد مشاريع حتى الآن",
     "emptyDescription": "أنشئ مشروعك الأول لتبدأ تنظيم أعمالك والتعاون مع فريقك.",
     "noDescription": "لا يوجد وصف لهذا المشروع.",
-    "createdAt": "تاريخ الإنشاء: {date}"
+    "createdAt": "تاريخ الإنشاء: {date}",
+    "details": {
+      "eyebrow": "نظرة عامة على المشروع",
+      "backToDashboard": "العودة إلى لوحة التحكم",
+      "createdAt": "تاريخ الإنشاء: {date}",
+      "memberCount": "{count, plural, zero {لا يوجد أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+      "yourRole": "دورك",
+      "publicReadOnly": "أنت تشاهد هذا المشروع العام بوضع القراءة فقط.",
+      "teamEyebrow": "الفريق",
+      "membersTitle": "أعضاء المشروع",
+      "membersLoadError": "تعذر تحميل أعضاء المشروع. يرجى المحاولة لاحقًا.",
+      "noMembers": "لا يوجد أعضاء لعرضهم.",
+      "unknownMember": "عضو غير معروف",
+      "you": "أنت",
+      "roles": {
+        "owner": "المالك",
+        "admin": "مدير",
+        "member": "عضو"
+      },
+      "addMemberTitle": "إضافة عضو إلى الفريق",
+      "addMemberDescription": "ابحث عن مستخدم مسجل في تناغم باستخدام بريده الإلكتروني.",
+      "emailPlaceholder": "أدخل البريد الإلكتروني",
+      "searchMember": "بحث",
+      "addMember": "إضافة العضو",
+      "memberRoleLabel": "دور العضو الجديد",
+      "removeMember": "إزالة",
+      "confirmRemove": "هل أنت متأكد من إزالة {name} من هذا المشروع؟",
+      "changeRoleFor": "تغيير دور {name}",
+      "candidateFound": "تم العثور على المستخدم. راجع بياناته ثم أضفه إلى المشروع.",
+      "candidateNotFound": "لم يتم العثور على مستخدم مؤهل بهذا البريد الإلكتروني.",
+      "candidateSearchFailed": "تعذر البحث عن المستخدم. تحقق من صلاحياتك ثم حاول مرة أخرى.",
+      "memberAdded": "تمت إضافة العضو بنجاح.",
+      "memberAddFailed": "تعذرت إضافة العضو. ربما يكون عضوًا بالفعل أو لا تملك الصلاحية المطلوبة.",
+      "memberRemoved": "تمت إزالة العضو بنجاح.",
+      "memberRemoveFailed": "تعذرت إزالة العضو. تحقق من صلاحياتك ثم حاول مرة أخرى.",
+      "memberRoleUpdated": "تم تحديث دور العضو بنجاح.",
+      "memberRoleUpdateFailed": "تعذر تحديث دور العضو. تحقق من صلاحياتك ثم حاول مرة أخرى.",
+      "memberOperationFailed": "تعذر إكمال العملية.",
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح."
+    }
   }
 }

@@ -1,0 +1,198 @@
+import { Link } from "@/i18n/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import {
+  ArrowLeft,
+  CalendarDays,
+  FolderKanban,
+  Globe,
+  Lock,
+  Users,
+} from "lucide-react";
+
+import { createClient } from "@/lib/supabase/server";
+import ProjectMembersManager from "@/features/projects/components/project-members-manager";
+import type { ProjectRole } from "@/features/projects/schemas";
+
+type ProjectPageProps = {
+  params: Promise<{ projectId: string }>;
+};
+
+type ProjectMember = {
+  user_id: string;
+  role: ProjectRole;
+  created_at: string;
+  profile: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
+};
+
+export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
+  const { projectId } = await params;
+  const locale = await getLocale();
+
+  const t = await getTranslations("projects.details");
+  const projectsT = await getTranslations("projects");
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    redirect(`/${locale}/login`);
+  }
+
+  const { data: project, error: projectError } = await supabase
+    .from("projects")
+    .select(
+      "id, name, description, visibility, owner_id, created_at, updated_at",
+    )
+    .eq("id", projectId)
+    .maybeSingle();
+
+  if (projectError) {
+    console.error("Failed to load project:", projectError);
+    notFound();
+  }
+
+  if (!project) {
+    notFound();
+  }
+
+  const { data: membersData, error: membersError } = await supabase
+    .from("project_members")
+    .select(
+      `
+      user_id,
+      role,
+      created_at,
+      profile:profiles (
+        full_name,
+        avatar_url
+      )
+    `,
+    )
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: true });
+
+  if (membersError) {
+    console.error("Failed to load project members:", membersError);
+  }
+
+  const members = (membersData ?? []) as unknown as ProjectMember[];
+  const currentMembership = members.find(
+    (member) => member.user_id === user.id,
+  );
+
+  const dateFormatter = new Intl.DateTimeFormat(
+    locale === "ar" ? "ar-EG" : "en",
+    {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    },
+  );
+
+  const isPublic = project.visibility === "public";
+
+  return (
+    <main className="page-container min-h-screen py-10 sm:py-14">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--muted)] transition hover:text-[var(--primary)]"
+        >
+          <ArrowLeft size={17} />
+          {t("backToDashboard")}
+        </Link>
+
+        <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-5">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                <FolderKanban size={24} />
+              </div>
+
+              <div className="min-w-0">
+                <p className="section-eyebrow">{t("eyebrow")}</p>
+                <h1 className="mt-2 break-words text-2xl font-bold sm:text-3xl">
+                  {project.name}
+                </h1>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--surface-secondary)] px-3 py-2 text-sm text-[var(--muted)]">
+              {isPublic ? <Globe size={16} /> : <Lock size={16} />}
+              {projectsT(project.visibility)}
+            </span>
+          </div>
+
+          <p className="mt-6 whitespace-pre-wrap text-sm leading-8 text-[var(--muted)]">
+            {project.description || projectsT("noDescription")}
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--border)] pt-5 text-sm text-[var(--muted)]">
+            <span className="inline-flex items-center gap-2">
+              <CalendarDays size={16} />
+              {t("createdAt", {
+                date: dateFormatter.format(new Date(project.created_at)),
+              })}
+            </span>
+
+            <span className="inline-flex items-center gap-2">
+              <Users size={16} />
+              {t("memberCount", { count: members.length })}
+            </span>
+          </div>
+
+          {currentMembership ? (
+            <div className="mt-5 rounded-xl bg-[var(--primary-soft)] px-4 py-3 text-sm">
+              <span className="text-[var(--muted)]">{t("yourRole")}: </span>
+              <span className="font-semibold text-[var(--primary)]">
+                {t(`roles.${currentMembership.role}`)}
+              </span>
+            </div>
+          ) : (
+            <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] px-4 py-3 text-sm text-[var(--muted)]">
+              {t("publicReadOnly")}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="section-eyebrow">{t("teamEyebrow")}</p>
+              <h2 className="mt-1 text-xl font-bold">{t("membersTitle")}</h2>
+            </div>
+
+            <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1 text-sm font-semibold text-[var(--muted)]">
+              {members.length}
+            </span>
+          </div>
+
+          {membersError ? (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+              {t("membersLoadError")}
+            </div>
+          ) : members.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center">
+              <Users size={28} className="mx-auto text-[var(--muted)]" />
+              <p className="mt-3 font-semibold">{t("noMembers")}</p>
+            </div>
+          ) : (
+            <ProjectMembersManager
+              projectId={projectId}
+              currentRole={currentMembership?.role ?? "member"}
+              members={members}
+            />
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

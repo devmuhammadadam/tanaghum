@@ -5,29 +5,52 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
-import { createProjectSchema } from "./schemas";
+import {
+  addProjectMemberSchema,
+  createProjectSchema,
+  findProjectInviteCandidateSchema,
+  projectMemberSchema,
+  updateProjectMemberRoleSchema,
+  type ProjectMemberCandidate,
+} from "./schemas";
 
 export type ProjectActionState = {
   status: "idle" | "success" | "error";
   message: string;
 };
 
-export async function createProjectAction(
-  _previousState: ProjectActionState,
-  formData: FormData
-): Promise<ProjectActionState> {
-  const locale = await getLocale();
+export type MemberActionResult = {
+  status: "success" | "error";
+  message: string;
+  candidate?: ProjectMemberCandidate | null;
+};
 
+async function getAuthenticatedContext() {
+  const locale = await getLocale();
   const supabase = await createClient();
 
   const {
     data: { user },
-    error: authError,
+    error,
   } = await supabase.auth.getUser();
 
-  if (authError || !user) {
+  if (error || !user) {
     redirect(`/${locale}/login`);
   }
+
+  return { locale, supabase, user };
+}
+
+function revalidateProject(locale: string, projectId: string) {
+  revalidatePath(`/${locale}/dashboard/projects/${projectId}`);
+  revalidatePath(`/${locale}/dashboard`);
+}
+
+export async function createProjectAction(
+  _previousState: ProjectActionState,
+  formData: FormData
+): Promise<ProjectActionState> {
+  const { locale, supabase } = await getAuthenticatedContext();
 
   const validation = createProjectSchema.safeParse({
     name: formData.get("name"),
@@ -36,38 +59,172 @@ export async function createProjectAction(
   });
 
   if (!validation.success) {
-    const firstError = validation.error.issues[0];
-
     return {
       status: "error",
-      message: firstError?.message ?? "invalidInput",
+      message: validation.error.issues[0]?.message ?? "invalidInput",
     };
   }
 
   const { name, description, visibility } = validation.data;
 
-  const { data: projectId, error } = await supabase.rpc(
-    "create_project",
-    {
-      p_name: name,
-      p_description: description || null,
-      p_visibility: visibility,
-    }
-  );
+  const { data: projectId, error } = await supabase.rpc("create_project", {
+    p_name: name,
+    p_description: description || null,
+    p_visibility: visibility,
+  });
 
   if (error || !projectId) {
     console.error("Project creation failed:", error);
-
-    return {
-      status: "error",
-      message: "creationFailed",
-    };
+    return { status: "error", message: "creationFailed" };
   }
 
   revalidatePath(`/${locale}/dashboard`);
 
+  return { status: "success", message: "createdSuccessfully" };
+}
+
+export async function findProjectInviteCandidateAction(
+  projectId: string,
+  email: string
+): Promise<MemberActionResult> {
+  const { supabase } = await getAuthenticatedContext();
+
+  const validation = findProjectInviteCandidateSchema.safeParse({
+    projectId,
+    email,
+  });
+
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "invalidInput",
+    };
+  }
+
+  const { data, error } = await supabase.rpc(
+    "find_project_invite_candidate",
+    {
+      p_project_id: validation.data.projectId,
+      p_email: validation.data.email,
+    }
+  );
+
+  if (error) {
+    console.error("Finding project invite candidate failed:", error);
+    return { status: "error", message: "candidateSearchFailed" };
+  }
+
+  const candidate = (data?.[0] ?? null) as ProjectMemberCandidate | null;
+
+  if (!candidate) {
+    return { status: "error", message: "candidateNotFound" };
+  }
+
   return {
     status: "success",
-    message: "createdSuccessfully",
+    message: "candidateFound",
+    candidate,
   };
+}
+
+export async function addProjectMemberAction(
+  projectId: string,
+  userId: string,
+  role: "admin" | "member"
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = addProjectMemberSchema.safeParse({
+    projectId,
+    userId,
+    role,
+  });
+
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "invalidInput",
+    };
+  }
+
+  const { error } = await supabase.rpc("add_project_member", {
+    p_project_id: validation.data.projectId,
+    p_user_id: validation.data.userId,
+    p_role: validation.data.role,
+  });
+
+  if (error) {
+    console.error("Adding project member failed:", error);
+    return { status: "error", message: "memberAddFailed" };
+  }
+
+  revalidateProject(locale, projectId);
+
+  return { status: "success", message: "memberAdded" };
+}
+
+export async function removeProjectMemberAction(
+  projectId: string,
+  userId: string
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = projectMemberSchema.safeParse({ projectId, userId });
+
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "invalidInput",
+    };
+  }
+
+  const { error } = await supabase.rpc("remove_project_member", {
+    p_project_id: validation.data.projectId,
+    p_user_id: validation.data.userId,
+  });
+
+  if (error) {
+    console.error("Removing project member failed:", error);
+    return { status: "error", message: "memberRemoveFailed" };
+  }
+
+  revalidateProject(locale, projectId);
+
+  return { status: "success", message: "memberRemoved" };
+}
+
+export async function updateProjectMemberRoleAction(
+  projectId: string,
+  userId: string,
+  role: "admin" | "member"
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = updateProjectMemberRoleSchema.safeParse({
+    projectId,
+    userId,
+    role,
+  });
+
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "invalidInput",
+    };
+  }
+
+  const { error } = await supabase.rpc("update_project_member_role", {
+    p_project_id: validation.data.projectId,
+    p_user_id: validation.data.userId,
+    p_new_role: validation.data.role,
+  });
+
+  if (error) {
+    console.error("Updating project member role failed:", error);
+    return { status: "error", message: "memberRoleUpdateFailed" };
+  }
+
+  revalidateProject(locale, projectId);
+
+  return { status: "success", message: "memberRoleUpdated" };
 }
