@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+
+import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import enMessages from "../../../messages/en.json";
 import arMessages from "../../../messages/ar.json";
 import { notFound } from "next/navigation";
 
-import { LocalePreferenceSync } from "@/components/locale-preference-sync";
 import { Providers } from "@/components/providers";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { createClient } from "@/lib/supabase/server";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
@@ -20,6 +23,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const arabicFont = IBM_Plex_Sans_Arabic({
+  variable: "--font-ibm-plex-arabic",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 type LocaleLayoutProps = {
@@ -65,18 +75,72 @@ export default async function LocaleLayout({
   const messages = locale === "ar" ? arMessages : enMessages;
   const direction = locale === "ar" ? "rtl" : "ltr";
 
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let currentUser: {
+    fullName: string | null;
+    avatarUrl: string | null;
+  } | null = null;
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const metadataName = user.user_metadata?.full_name;
+    const metadataAvatar = user.user_metadata?.avatar_url;
+
+    const fullName =
+      profile?.full_name ??
+      (typeof metadataName === "string" ? metadataName : null);
+
+    const rawAvatar =
+      profile?.avatar_url ??
+      (typeof metadataAvatar === "string" ? metadataAvatar : null);
+
+    let avatarUrl: string | null = null;
+
+    if (typeof rawAvatar === "string") {
+      try {
+        const parsedUrl = new URL(rawAvatar);
+
+        if (parsedUrl.protocol === "https:") {
+          avatarUrl = parsedUrl.toString();
+        }
+      } catch {
+        avatarUrl = null;
+      }
+    }
+
+    currentUser = { fullName, avatarUrl };
+  }
+
   return (
     <html
       lang={locale}
       dir={direction}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${arabicFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Providers>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <LocalePreferenceSync locale={locale} />
-            {children}
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader
+                locale={locale as "en" | "ar"}
+                currentUser={currentUser}
+              />
+
+              <div className="flex-1">{children}</div>
+
+              <SiteFooter />
+            </div>
           </NextIntlClientProvider>
         </Providers>
       </body>

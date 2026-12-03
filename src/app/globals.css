@@ -2,39 +2,308 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------------------------------------
+   Design tokens
+--------------------------------------- */
+
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #171717;
+
+  --background: #faf9ff;
+  --foreground: #241b3b;
+  --surface: #ffffff;
+  --surface-secondary: #f3f0fa;
+  --muted: #77708a;
+  --border: #e9e4f2;
+
+  --primary: #7047eb;
+  --primary-hover: #5b35d5;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f0ebff;
+
+  --ring: color-mix(in srgb, var(--primary) 35%, transparent);
+  --shadow-sm: 0 1px 3px rgb(36 27 59 / 5%);
+  --shadow-md: 0 8px 28px rgb(36 27 59 / 7%);
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
 }
 
 .light {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #171717;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #ededed;
+
+  --background: #100d1c;
+  --foreground: #eee9ff;
+  --surface: #1b162b;
+  --surface-secondary: #241d38;
+  --muted: #aaa0c2;
+  --border: #39304f;
+
+  --primary: #a78bfa;
+  --primary-hover: #b9a5ff;
+  --primary-foreground: #160d2b;
+  --primary-soft: #2a2142;
+
+  --ring: color-mix(in srgb, var(--primary) 40%, transparent);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 15%);
+  --shadow-md: 0 8px 28px rgb(0 0 0 / 20%);
 }
+
+/* ---------------------------------------
+   Tailwind theme integration
+--------------------------------------- */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted-foreground: #737373;
+  --color-muted-foreground: var(--muted);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
+
+/* ---------------------------------------
+   Base
+--------------------------------------- */
 
 html,
 body {
   min-height: 100%;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-ibm-plex-arabic), var(--font-geist-sans), sans-serif;
+  line-height: 1.85;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+
+/* ---------------------------------------
+   Layout
+--------------------------------------- */
+
+.page-container {
+  width: min(100% - 2.5rem, 1180px);
+  margin-inline: auto;
+}
+
+/* ---------------------------------------
+   Forms
+--------------------------------------- */
+
+.form-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-input {
+  width: 100%;
+  min-height: 3.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.form-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.form-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--muted) 55%, var(--border));
+}
+
+.form-input:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.form-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* ---------------------------------------
+   Buttons
+--------------------------------------- */
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: var(--radius-control);
+  padding: 0.7rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+
+.primary-button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ---------------------------------------
+   Section typography
+--------------------------------------- */
+
+.section-eyebrow {
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin-top: 1rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+html[lang="ar"] .section-title {
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.section-description {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+/* ---------------------------------------
+   Motion preferences
+--------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes mobile-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

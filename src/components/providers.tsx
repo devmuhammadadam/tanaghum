@@ -11,10 +11,8 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="system"
-      storage="local"
-      enableSystem
-      followSystem
+      defaultTheme="light"
+      storage="hybrid"
       enableColorScheme
       disableTransitionOnChange
     >

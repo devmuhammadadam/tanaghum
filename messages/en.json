@@ -2,5 +2,102 @@
   "app": {
     "name": "Tanaghum",
     "tagline": "Where teams work in harmony"
+  },
+  "landing": {
+    "login": "Log in",
+    "getStarted": "Get started",
+    "eyebrow": "A clearer way to work together",
+    "heroTitle": "Bring your team's",
+    "heroHighlight": "work into harmony.",
+    "heroDescription": "Plan projects, organize tasks, and keep everyone aligned in one focused workspace. Less scattered work, more meaningful progress.",
+    "exploreFeatures": "Explore features",
+    "heroNote": "A focused workspace for small teams",
+    "featuresEyebrow": "BUILT FOR TEAMWORK",
+    "featuresTitle": "Everything moves together.",
+    "featuresDescription": "The essential tools your team needs to turn shared goals into clear, organized progress.",
+    "features": {
+      "projects": {
+        "title": "Project spaces",
+        "description": "Keep each project organized with its own details, members, tasks, and visibility."
+      },
+      "team": {
+        "title": "Team collaboration",
+        "description": "Bring people together with clear roles and project-based membership."
+      },
+      "tasks": {
+        "title": "Task management",
+        "description": "Track work through simple statuses, priorities, assignments, and comments."
+      },
+      "visibility": {
+        "title": "Clear visibility",
+        "description": "Choose public or private projects and control who can participate."
+      }
+    },
+    "preview": {
+      "workspace": "PROJECT OVERVIEW",
+      "title": "Product launch",
+      "todo": "To do",
+      "progress": "In progress",
+      "done": "Completed",
+      "tasks": "Team tasks",
+      "thisWeek": "This week",
+      "taskOne": "Define product requirements",
+      "taskTwo": "Build the main interface",
+      "taskThree": "Review launch checklist",
+      "insight": "Work stays connected",
+      "insightDescription": "Projects, tasks, and people in one place."
+    },
+    "ctaTitle": "Bring Your Team’s Work Into Harmony.",
+    "ctaDescription": "Bring your projects, tasks, and team together in one place. Organize work, track progress, and help everyone collaborate with clarity and ease.",
+    "footer": "Where teams work in harmony.",
+    "openDashboard": "Open dashboard",
+    "copyright": "All rights reserved."
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginDescription": "Log in to continue working with your team.",
+    "registerTitle": "Create your account",
+    "registerDescription": "Start organizing your projects and working in harmony.",
+    "backHome": "Back to home",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Your full name",
+    "email": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordHint": "Use at least 8 characters.",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPlaceholder": "Enter your password again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loginButton": "Log in",
+    "createAccount": "Create account",
+    "processing": "Please wait...",
+    "noAccount": "Don't have an account?",
+    "registerLink": "Create one",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in",
+    "checkEmail": "Your account was created. Please check your email to confirm your address before logging in.",
+    "errors": {
+      "invalidInput": "Please check your information and try again.",
+      "invalidCredentials": "The email or password is incorrect.",
+      "registrationFailed": "We couldn't create your account. The email may already be registered.",
+      "unexpected": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "welcomeFallback": "there",
+    "placeholderDescription": "Your account is working. The dashboard, projects, and team workflows will be built in the next implementation group.",
+    "signOut": "Sign out"
+  },
+  "appearance": {
+    "language": "Language",
+    "switchLanguage": "Switch language",
+    "theme": "Appearance theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "accountFallback": "Your account"
   }
 }
