@@ -161,7 +161,60 @@
       "memberRoleUpdated": "تم تحديث دور العضو بنجاح.",
       "memberRoleUpdateFailed": "تعذر تحديث دور العضو. تحقق من صلاحياتك ثم حاول مرة أخرى.",
       "memberOperationFailed": "تعذر إكمال العملية.",
-      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح."
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
+      "tasksLoadError": "تعذر تحميل مهام المشروع. يرجى المحاولة لاحقًا."
     }
+  },
+  "tasks": {
+    "eyebrow": "إدارة العمل",
+    "title": "المهام",
+    "description": "أنشئ مهام المشروع ووزّعها وتابع تقدمها.",
+    "createTask": "مهمة جديدة",
+    "newTask": "إنشاء مهمة",
+    "editTask": "تعديل المهمة",
+    "taskTitle": "عنوان المهمة",
+    "titlePlaceholder": "ما الذي يجب إنجازه؟",
+    "taskDescription": "الوصف",
+    "descriptionPlaceholder": "أضف تفاصيل إضافية (اختياري)",
+    "assignee": "المسؤول عن التنفيذ",
+    "unassigned": "غير مسندة",
+    "priority": "الأولوية",
+    "priorities": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية"
+    },
+    "statuses": {
+      "todo": "للقيام بها",
+      "in_progress": "قيد التنفيذ",
+      "done": "مكتملة"
+    },
+    "moveTo": "نقل إلى",
+    "assignedTo": "المسؤول: {name}",
+    "unknownMember": "عضو غير معروف",
+    "emptyColumn": "لا توجد مهام هنا حتى الآن.",
+    "saveChanges": "حفظ التغييرات",
+    "cancel": "إلغاء",
+    "deleteTask": "حذف المهمة",
+    "confirmDelete": "هل أنت متأكد من حذف المهمة «{title}»؟",
+    "publicReadOnly": "هذا المشروع العام متاح للزوار بوضع القراءة فقط.",
+    "tasksLoadError": "تعذر تحميل مهام المشروع. يرجى المحاولة لاحقًا.",
+    "taskCreated": "تم إنشاء المهمة بنجاح.",
+    "taskUpdated": "تم تحديث المهمة بنجاح.",
+    "taskStatusUpdated": "تم تحديث حالة المهمة.",
+    "taskDeleted": "تم حذف المهمة بنجاح.",
+    "taskCreationFailed": "تعذر إنشاء المهمة.",
+    "taskUpdateFailed": "تعذر تحديث المهمة.",
+    "taskStatusUpdateFailed": "تعذر تحديث حالة المهمة.",
+    "taskDeletionFailed": "تعذر حذف المهمة.",
+    "taskPermissionDenied": "لم يتم تغيير المهمة. قد لا تملك الصلاحية المطلوبة.",
+    "taskOperationFailed": "تعذر إكمال العملية.",
+    "titleRequired": "عنوان المهمة مطلوب.",
+    "titleTooLong": "لا يمكن أن يتجاوز عنوان المهمة 150 حرفًا.",
+    "descriptionTooLong": "لا يمكن أن يتجاوز الوصف 2000 حرف.",
+    "invalidInput": "يرجى مراجعة البيانات المدخلة.",
+    "invalidAssignee": "يرجى اختيار عضو صالح من أعضاء المشروع.",
+    "assignmentAutoAssigned": "بصفتك منشئ المهمة، سيتم إسنادها إليك تلقائيًا.",
+    "createdBy": "أنشأها {name}"
   }
 }
