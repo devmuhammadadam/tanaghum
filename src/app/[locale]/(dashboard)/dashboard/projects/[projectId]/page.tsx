@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowLeft,
@@ -12,6 +12,8 @@ import {
 
 import { createClient } from "@/lib/supabase/server";
 import ProjectMembersManager from "@/features/projects/components/project-members-manager";
+import TaskBoard from "@/features/tasks/components/task-board";
+import type { Task } from "@/features/tasks/schemas";
 import type { ProjectRole } from "@/features/projects/schemas";
 
 type ProjectPageProps = {
@@ -39,12 +41,7 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
 
   const {
     data: { user },
-    error: authError,
   } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect(`/${locale}/login`);
-  }
 
   const { data: project, error: projectError } = await supabase
     .from("projects")
@@ -84,9 +81,74 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
   }
 
   const members = (membersData ?? []) as unknown as ProjectMember[];
-  const currentMembership = members.find(
-    (member) => member.user_id === user.id,
+  const currentMembership = user
+    ? members.find((member) => member.user_id === user.id) ?? null
+    : null;
+
+  const { data: tasksData, error: tasksError } = await supabase
+    .from("tasks")
+    .select(
+      "id, project_id, title, description, created_by, assignee_id, status, priority, created_at, updated_at",
+    )
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: false });
+
+  if (tasksError) {
+    console.error("Failed to load project tasks:", tasksError);
+  }
+
+  const creatorIds = [
+    ...new Set((tasksData ?? []).map((task) => task.created_by)),
+  ];
+
+  let creatorProfiles: {
+    id: string;
+    full_name: string | null;
+    avatar_url: string | null;
+  }[] = [];
+
+  if (creatorIds.length > 0) {
+    const { data: profilesData, error: profilesError } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .in("id", creatorIds);
+
+    if (profilesError) {
+      console.error("Failed to load task creators:", profilesError);
+    } else {
+      creatorProfiles = profilesData ?? [];
+    }
+  }
+
+  const creatorProfilesMap = new Map(
+    creatorProfiles.map((profile) => [profile.id, profile]),
   );
+
+  const tasks: Task[] = (tasksData ?? []).map((task) => {
+    const assignee = task.assignee_id
+      ? members.find((member) => member.user_id === task.assignee_id)
+      : null;
+
+    const creator = creatorProfilesMap.get(task.created_by);
+
+    return {
+      ...task,
+      status: task.status as Task["status"],
+      priority: task.priority as Task["priority"],
+      assignee: assignee
+        ? {
+            full_name: assignee.profile?.full_name ?? null,
+            avatar_url: assignee.profile?.avatar_url ?? null,
+          }
+        : null,
+      creator: creator
+        ? {
+            full_name: creator.full_name,
+            avatar_url: creator.avatar_url,
+          }
+        : null,
+    };
+  });
 
   const dateFormatter = new Intl.DateTimeFormat(
     locale === "ar" ? "ar-EG" : "en",
@@ -187,8 +249,24 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
           ) : (
             <ProjectMembersManager
               projectId={projectId}
-              currentRole={currentMembership?.role ?? "member"}
+              currentRole={currentMembership?.role ?? null}
               members={members}
+            />
+          )}
+        </section>
+
+        <section className="space-y-5">
+          {tasksError ? (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+              {t("tasksLoadError")}
+            </div>
+          ) : (
+            <TaskBoard
+              projectId={projectId}
+              tasks={tasks}
+              members={members}
+              currentUserId={user?.id ?? null}
+              currentRole={currentMembership?.role ?? null}
             />
           )}
         </section>
