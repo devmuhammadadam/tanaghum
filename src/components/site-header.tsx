@@ -171,7 +171,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
 
                   <button
                     type="submit"
-                    className={`${controlClass} text-red-500 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500`}
+                    className={`${controlClass} text-gray-500 hover:border-gray-500/40 hover:bg-gray-500/10 hover:text-gray-500`}
                     aria-label={dashboard("signOut")}
                     title={dashboard("signOut")}
                   >
@@ -256,7 +256,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
 
                         <button
                           type="submit"
-                          className={`${mobileLinkClass} w-full text-red-500 hover:bg-red-500/10 hover:text-red-500`}
+                          className={`${mobileLinkClass} w-full text-gray-500 hover:bg-gray-500/10 hover:text-gray-500`}
                         >
                           <LogOut size={19} aria-hidden="true" />
                           <span>{dashboard("signOut")}</span>
