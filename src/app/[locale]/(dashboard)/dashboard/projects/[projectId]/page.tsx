@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import ProjectMembersManager from "@/features/projects/components/project-members-manager";
 import TaskBoard from "@/features/tasks/components/task-board";
 import type { Task } from "@/features/tasks/schemas";
+import type { TaskComment } from "@/features/tasks/comment-types";
 import type { ProjectRole } from "@/features/projects/schemas";
 
 type ProjectPageProps = {
@@ -150,6 +151,68 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
     };
   });
 
+  // Load all task comments in one query.
+  const taskIds = tasks.map((task) => task.id);
+
+  let comments: TaskComment[] = [];
+
+  if (taskIds.length > 0) {
+    const { data: commentsData, error: commentsError } = await supabase
+      .from("task_comments")
+      .select("id, task_id, user_id, content, created_at, updated_at")
+      .in("task_id", taskIds)
+      .order("created_at", { ascending: true });
+
+    if (commentsError) {
+      console.error("Failed to load task comments:", commentsError);
+    } else {
+      const commentUserIds = [
+        ...new Set((commentsData ?? []).map((comment) => comment.user_id)),
+      ];
+
+      let commentProfiles: {
+        id: string;
+        full_name: string | null;
+        avatar_url: string | null;
+      }[] = [];
+
+      if (commentUserIds.length > 0) {
+        const { data: profilesData, error: commentProfilesError } =
+          await supabase
+            .from("profiles")
+            .select("id, full_name, avatar_url")
+            .in("id", commentUserIds);
+
+        if (commentProfilesError) {
+          console.error(
+            "Failed to load comment authors:",
+            commentProfilesError,
+          );
+        } else {
+          commentProfiles = profilesData ?? [];
+        }
+      }
+
+      const commentProfilesMap = new Map(
+        commentProfiles.map((profile) => [profile.id, profile]),
+      );
+
+      comments = (commentsData ?? []).map((comment) => {
+        const author = commentProfilesMap.get(comment.user_id);
+
+        return {
+          ...comment,
+          author: author
+            ? {
+                full_name: author.full_name,
+                avatar_url: author.avatar_url,
+              }
+            : null,
+        };
+      });
+    }
+  }
+
   const dateFormatter = new Intl.DateTimeFormat(
     locale === "ar" ? "ar-EG" : "en",
     {
@@ -264,6 +327,7 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
             <TaskBoard
               projectId={projectId}
               tasks={tasks}
+              comments={comments}
               members={members}
               currentUserId={user?.id ?? null}
               currentRole={currentMembership?.role ?? null}

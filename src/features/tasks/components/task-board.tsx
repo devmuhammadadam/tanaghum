@@ -9,9 +9,7 @@ import {
   CircleDashed,
   ClipboardList,
   LoaderCircle,
-  Pencil,
   Plus,
-  Trash2,
   X,
 } from "lucide-react";
 
@@ -28,6 +26,8 @@ import type {
   TaskStatus,
 } from "../schemas";
 import type { ProjectRole } from "@/features/projects/schemas";
+import TaskDetailsDialog from "./task-details-dialog";
+import type { TaskComment } from "../comment-types";
 
 type Member = {
   user_id: string;
@@ -42,6 +42,7 @@ type Member = {
 type Props = {
   projectId: string;
   tasks: Task[];
+  comments: TaskComment[];
   members: Member[];
   currentUserId: string | null;
   currentRole: ProjectRole | null;
@@ -73,6 +74,7 @@ const columns: {
 export default function TaskBoard({
   projectId,
   tasks,
+  comments,
   members,
   currentUserId,
   currentRole,
@@ -83,6 +85,7 @@ export default function TaskBoard({
 
   const [isCreating, setIsCreating] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [form, setForm] = useState<FormState>(initialForm);
   const [feedback, setFeedback] = useState<TaskActionResult | null>(null);
 
@@ -99,12 +102,6 @@ export default function TaskBoard({
       ),
     [members, t],
   );
-
-  function canEditDetails(task: Task) {
-    if (!currentRole) return false;
-
-    return isManager || task.created_by === currentUserId;
-  }
 
   function canChangeStatus(task: Task) {
     if (!currentRole) return false;
@@ -160,6 +157,7 @@ export default function TaskBoard({
   }
 
   function openEdit(task: Task) {
+    setSelectedTask(null);
     setFeedback(null);
     setIsCreating(false);
     setEditingTask(task);
@@ -210,12 +208,28 @@ export default function TaskBoard({
     if (!canDelete(task)) return;
     if (!window.confirm(t("confirmDelete", { title: task.title }))) return;
 
-    runAction(() =>
-      deleteTaskAction({
-        projectId,
-        taskId: task.id,
-      }),
-    );
+    setFeedback(null);
+
+    startTransition(async () => {
+      try {
+        const result = await deleteTaskAction({
+          projectId,
+          taskId: task.id,
+        });
+
+        setFeedback(result);
+
+        if (result.status === "success") {
+          setSelectedTask(null);
+          router.refresh();
+        }
+      } catch {
+        setFeedback({
+          status: "error",
+          message: "taskOperationFailed",
+        });
+      }
+    });
   }
 
   const formVisible = isCreating || editingTask !== null;
@@ -416,7 +430,7 @@ export default function TaskBoard({
                 {columnTasks.map((task) => (
                   <article
                     key={task.id}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"
+                    className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="min-w-0 break-words text-sm font-semibold leading-6">
@@ -436,84 +450,32 @@ export default function TaskBoard({
                       </span>
                     </div>
 
-                    {task.description && (
-                      <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-xs leading-6 text-[var(--muted)]">
-                        {task.description}
-                      </p>
-                    )}
+                    <p className="mt-2 truncate text-xs text-[var(--muted)]">
+                      <span className="font-medium">
+                        {t("details.assigneeLabel")}
+                      </span>{" "}
+                      {task.assignee?.full_name ||
+                        memberNames.get(task.assignee_id ?? "") ||
+                        "—"}
+                    </p>
 
-                    <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3">
-                      <p className="truncate text-xs text-[var(--muted)]">
-                        {t("createdBy", {
-                          name: task.creator?.full_name || t("unknownMember"),
-                        })}
-                      </p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-xs text-[var(--muted)]">
+                        {t("comments.title")} (
+                        {comments.filter(
+                          (comment) => comment.task_id === task.id,
+                        ).length}
+                        )
+                      </span>
 
-                      <p className="truncate text-xs text-[var(--muted)]">
-                        {task.assignee_id
-                          ? t("assignedTo", {
-                              name:
-                                task.assignee?.full_name ||
-                                memberNames.get(task.assignee_id) ||
-                                t("unknownMember"),
-                            })
-                          : t("unassigned")}
-                      </p>
-
-                      <div className="flex items-center gap-1">
-                        {canEditDetails(task) && (
-                          <button
-                            type="button"
-                            onClick={() => openEdit(task)}
-                            disabled={isPending || formVisible}
-                            className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)] disabled:opacity-40"
-                            aria-label={t("editTask")}
-                            title={t("editTask")}
-                          >
-                            <Pencil size={15} />
-                          </button>
-                        )}
-
-                        {canDelete(task) && (
-                          <button
-                            type="button"
-                            onClick={() => removeTask(task)}
-                            disabled={isPending}
-                            className="rounded-lg p-2 text-red-500 transition hover:bg-red-500/10 disabled:opacity-40"
-                            aria-label={t("deleteTask")}
-                            title={t("deleteTask")}
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTask(task)}
+                        className="text-xs font-semibold text-[var(--primary)] transition hover:underline"
+                      >
+                        {t("details.view")}
+                      </button>
                     </div>
-
-                    {canChangeStatus(task) && (
-                      <label className="mt-3 block space-y-1">
-                        <span className="text-[11px] text-[var(--muted)]">
-                          {t("moveTo")}
-                        </span>
-                        <select
-                          value={task.status}
-                          onChange={(event) =>
-                            changeStatus(
-                              task,
-                              event.target.value as TaskStatus,
-                            )
-                          }
-                          disabled={isPending}
-                          className="form-input w-full !py-2 text-xs"
-                          aria-label={t("moveTo")}
-                        >
-                          {columns.map((column) => (
-                            <option key={column.status} value={column.status}>
-                              {t(`statuses.${column.status}`)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
                   </article>
                 ))}
 
@@ -533,6 +495,30 @@ export default function TaskBoard({
           );
         })}
       </div>
+
+      {selectedTask && (
+        <TaskDetailsDialog
+          projectId={projectId}
+          task={selectedTask}
+          comments={comments.filter(
+            (comment) => comment.task_id === selectedTask.id,
+          )}
+          currentUserId={currentUserId}
+          currentRole={currentRole}
+          assigneeName={
+            selectedTask.assignee_id
+              ? selectedTask.assignee?.full_name ||
+                memberNames.get(selectedTask.assignee_id) ||
+                t("unknownMember")
+              : t("unassigned")
+          }
+          onClose={() => setSelectedTask(null)}
+          onEdit={openEdit}
+          onDelete={removeTask}
+          onChangeStatus={changeStatus}
+          isPending={isPending}
+        />
+      )}
 
       {!currentRole && (
         <p className="text-xs text-[var(--muted)]">

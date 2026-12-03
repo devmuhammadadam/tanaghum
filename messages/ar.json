@@ -215,6 +215,36 @@
     "invalidInput": "يرجى مراجعة البيانات المدخلة.",
     "invalidAssignee": "يرجى اختيار عضو صالح من أعضاء المشروع.",
     "assignmentAutoAssigned": "بصفتك منشئ المهمة، سيتم إسنادها إليك تلقائيًا.",
-    "createdBy": "أنشأها {name}"
+    "createdBy": "أنشأها {name}",
+    "comments": {
+      "title": "التعليقات",
+      "empty": "لا توجد تعليقات حتى الآن.",
+      "placeholder": "اكتب تعليقك...",
+      "add": "إضافة تعليق",
+      "edit": "تعديل التعليق",
+      "delete": "حذف التعليق",
+      "save": "حفظ",
+      "edited": "تم التعديل",
+      "confirmDelete": "هل أنت متأكد من حذف هذا التعليق؟",
+      "visitorReadOnly": "يمكن للزوار قراءة التعليقات فقط."
+    },
+    "commentRequired": "لا يمكن أن يكون التعليق فارغًا.",
+    "commentTooLong": "لا يمكن أن يتجاوز التعليق 2000 حرف.",
+    "commentCreated": "تمت إضافة التعليق بنجاح.",
+    "commentUpdated": "تم تحديث التعليق بنجاح.",
+    "commentDeleted": "تم حذف التعليق بنجاح.",
+    "commentCreationFailed": "تعذرت إضافة التعليق.",
+    "commentUpdateFailed": "تعذر تحديث التعليق.",
+    "commentDeletionFailed": "تعذر حذف التعليق.",
+    "commentPermissionDenied": "لا تملك الصلاحية لتنفيذ هذا الإجراء.",
+    "commentOperationFailed": "تعذر إكمال العملية.",
+    "details": {
+      "title": "تفاصيل المهمة",
+      "view": "عرض التفاصيل",
+      "creator": "منشئ المهمة",
+      "createdAt": "تاريخ الإنشاء",
+      "noDescription": "لا يوجد وصف لهذه المهمة.",
+      "assigneeLabel": "المسؤول عنها:"
+    }
   }
 }
