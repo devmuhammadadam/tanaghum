@@ -161,7 +161,60 @@
       "memberRoleUpdated": "The member role was updated successfully.",
       "memberRoleUpdateFailed": "Unable to update this member's role. Check your permissions and try again.",
       "memberOperationFailed": "The operation could not be completed.",
-      "invalidEmail": "Please enter a valid email address."
+      "invalidEmail": "Please enter a valid email address.",
+      "tasksLoadError": "We couldn't load project tasks. Please try again later."
     }
+  },
+  "tasks": {
+    "eyebrow": "WORK MANAGEMENT",
+    "title": "Tasks",
+    "description": "Create, assign, and track project tasks.",
+    "createTask": "New task",
+    "newTask": "Create a task",
+    "editTask": "Edit task",
+    "taskTitle": "Task title",
+    "titlePlaceholder": "What needs to be done?",
+    "taskDescription": "Description",
+    "descriptionPlaceholder": "Add more details (optional)",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
+    "priority": "Priority",
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "statuses": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "moveTo": "Move to",
+    "assignedTo": "Assigned to {name}",
+    "unknownMember": "Unknown member",
+    "emptyColumn": "No tasks here yet.",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "deleteTask": "Delete task",
+    "confirmDelete": "Are you sure you want to delete \"{title}\"?",
+    "publicReadOnly": "This public project is read-only for visitors.",
+    "tasksLoadError": "We couldn't load project tasks. Please try again later.",
+    "taskCreated": "Task created successfully.",
+    "taskUpdated": "Task updated successfully.",
+    "taskStatusUpdated": "Task status updated.",
+    "taskDeleted": "Task deleted successfully.",
+    "taskCreationFailed": "Unable to create this task.",
+    "taskUpdateFailed": "Unable to update this task.",
+    "taskStatusUpdateFailed": "Unable to update the task status.",
+    "taskDeletionFailed": "Unable to delete this task.",
+    "taskPermissionDenied": "The task was not changed. You may not have permission.",
+    "taskOperationFailed": "The operation could not be completed.",
+    "titleRequired": "Task title is required.",
+    "titleTooLong": "Task title cannot exceed 150 characters.",
+    "descriptionTooLong": "Description cannot exceed 2000 characters.",
+    "invalidInput": "Please check the entered information.",
+    "invalidAssignee": "Please select a valid project member.",
+    "assignmentAutoAssigned": "As the creator, you are assigned to this task automatically.",
+    "createdBy": "Created by {name}"
   }
 }
