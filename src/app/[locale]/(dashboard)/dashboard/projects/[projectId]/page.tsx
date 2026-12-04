@@ -3,16 +3,21 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
-  ArrowLeft,
   CalendarDays,
+  CheckCircle2,
+  CircleDashed,
+  Clock3,
+  ListTodo,
   FolderKanban,
   Globe,
   Lock,
   Users,
+  UserRound,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
 import ProjectMembersManager from "@/features/projects/components/project-members-manager";
+import ProjectWorkspace from "@/features/projects/components/project-workspace";
 import TaskBoard from "@/features/tasks/components/task-board";
 import type { Task } from "@/features/tasks/schemas";
 import type { TaskComment } from "@/features/tasks/comment-types";
@@ -43,6 +48,7 @@ export default async function ProjectDetailsPage({
 
   const t = await getTranslations("projects.details");
   const projectsT = await getTranslations("projects");
+  const tasksT = await getTranslations("tasks");
 
   const supabase = await createClient();
 
@@ -88,6 +94,10 @@ export default async function ProjectDetailsPage({
   }
 
   const members = (membersData ?? []) as unknown as ProjectMember[];
+  const projectOwner = members.find(
+    (member) => member.user_id === project.owner_id,
+  );
+
   const currentMembership = user
     ? members.find((member) => member.user_id === user.id) ?? null
     : null;
@@ -243,118 +253,274 @@ export default async function ProjectDetailsPage({
 
   const isPublic = project.visibility === "public";
 
+  const taskStats = {
+    todo: tasks.filter((task) => task.status === "todo").length,
+    inProgress: tasks.filter((task) => task.status === "in_progress").length,
+    done: tasks.filter((task) => task.status === "done").length,
+  };
+
+  const totalTasks = tasks.length;
+  const progress =
+    totalTasks === 0 ? 0 : Math.round((taskStats.done / totalTasks) * 100);
+
+  const memberRoleCounts = members.reduce(
+    (counts, member) => {
+      counts[member.role] += 1;
+      return counts;
+    },
+    { owner: 0, admin: 0, member: 0 },
+  );
+
+
   return (
-    <main className="page-container min-h-screen py-10 sm:py-14">
-      <div className="mx-auto max-w-5xl space-y-8">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--muted)] transition hover:text-[var(--primary)]"
-        >
-          <ArrowLeft size={17} />
-          {t("backToDashboard")}
-        </Link>
+    <main className="min-h-screen">
+      <ProjectWorkspace
 
-        <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-5">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                <FolderKanban size={24} />
+          overviewContent={
+            <section className="space-y-6">
+
+              {/* Project header */}
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-5">
+                  <div className="flex min-w-0 items-start gap-4">
+                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                      <FolderKanban size={27} />
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="section-eyebrow">{t("eyebrow")}</p>
+                      <h1 className="mt-2 break-words text-2xl font-bold sm:text-3xl">
+                        {project.name}
+                      </h1>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[var(--surface-secondary)] px-3 py-2 text-sm text-[var(--muted)]">
+                    {isPublic ? <Globe size={16} /> : <Lock size={16} />}
+                    {projectsT(project.visibility)}
+                  </span>
+                </div>
+
+                <p className="mt-6 whitespace-pre-wrap text-sm leading-8 text-[var(--muted)]">
+                  {project.description || projectsT("noDescription")}
+                </p>
+
+                <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--border)] pt-5 text-sm text-[var(--muted)]">
+                  <span className="inline-flex items-center gap-2">
+                    <CalendarDays size={16} />
+                    {t("createdAt", {
+                      date: dateFormatter.format(new Date(project.created_at)),
+                    })}
+                  </span>
+
+                  <span className="inline-flex items-center gap-2">
+                    <Clock3 size={16} />
+                    {t("lastUpdated", {
+                      date: dateFormatter.format(new Date(project.updated_at)),
+                    })}
+                  </span>
+                </div>
+
+                <div className="mt-5 flex items-center gap-3 rounded-xl bg-[var(--surface-secondary)] px-4 py-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
+                    <UserRound size={19} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-[var(--muted)]">
+                      {t("projectOwner")}
+                    </p>
+                    <p className="mt-1 truncate text-sm font-semibold">
+                      {projectOwner?.profile?.full_name || t("unknownOwner")}
+                    </p>
+                  </div>
+                </div>
+
+                {currentMembership ? (
+                  <div className="mt-5 rounded-xl bg-[var(--primary-soft)] px-4 py-3 text-sm">
+                    <span className="text-[var(--muted)]">{t("yourRole")}: </span>
+                    <span className="font-semibold text-[var(--primary)]">
+                      {t(`roles.${currentMembership.role}`)}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] px-4 py-3 text-sm text-[var(--muted)]">
+                    {t("publicReadOnly")}
+                  </div>
+                )}
               </div>
 
-              <div className="min-w-0">
-                <p className="section-eyebrow">{t("eyebrow")}</p>
-                <h1 className="mt-2 break-words text-2xl font-bold sm:text-3xl">
-                  {project.name}
-                </h1>
+              {/* Task progress */}
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="section-eyebrow">{t("taskProgress")}</p>
+                    <h2 className="mt-1 text-xl font-bold">{t("tasksOverview")}</h2>
+                  </div>
+
+                  <span className="text-3xl font-bold text-[var(--primary)]" dir="ltr">
+                    {progress}%
+                  </span>
+                </div>
+
+                <div
+                  className="mt-5 h-3 overflow-hidden rounded-full bg-[var(--surface-secondary)]"
+                  role="progressbar"
+                  aria-valuenow={progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={t("taskProgress")}
+                >
+                  <div
+                    className="h-full rounded-full bg-[var(--primary)] transition-all duration-500"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+
+                <div className="mt-3 flex justify-between gap-3 text-sm text-[var(--muted)]">
+                  <span>{t("completedTasks", { count: taskStats.done })}</span>
+                  <span>{t("totalTasks", { count: totalTasks })}</span>
+                </div>
+
+                {tasksError ? (
+                  <p className="mt-5 rounded-xl bg-[var(--surface-secondary)] p-4 text-sm text-[var(--muted)]">
+                    {t("tasksLoadError")}
+                  </p>
+                ) : (
+                  <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
+                      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+                        <CircleDashed size={17} />
+                        {t("todoTasks")}
+                      </div>
+                      <p className="mt-3 text-2xl font-bold">{taskStats.todo}</p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {tasksT("statuses.todo")}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
+                      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+                        <Clock3 size={17} />
+                        {t("inProgressTasks")}
+                      </div>
+                      <p className="mt-3 text-2xl font-bold">{taskStats.inProgress}</p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {tasksT("statuses.in_progress")}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
+                      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+                        <CheckCircle2 size={17} />
+                        {t("doneTasks")}
+                      </div>
+                      <p className="mt-3 text-2xl font-bold">{taskStats.done}</p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {tasksT("statuses.done")}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!tasksError && totalTasks === 0 && (
+                  <p className="mt-4 text-sm text-[var(--muted)]">
+                    {t("noTasks")}
+                  </p>
+                )}
               </div>
-            </div>
 
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--surface-secondary)] px-3 py-2 text-sm text-[var(--muted)]">
-              {isPublic ? <Globe size={16} /> : <Lock size={16} />}
-              {projectsT(project.visibility)}
-            </span>
-          </div>
+              {/* Team overview */}
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <Users size={21} className="text-[var(--primary)]" />
+                  <div>
+                    <p className="section-eyebrow">{t("teamOverview")}</p>
+                    <h2 className="mt-1 text-xl font-bold">{t("membersTitle")}</h2>
+                  </div>
+                </div>
 
-          <p className="mt-6 whitespace-pre-wrap text-sm leading-8 text-[var(--muted)]">
-            {project.description || projectsT("noDescription")}
-          </p>
+                {membersError ? (
+                  <p className="mt-5 text-sm text-[var(--muted)]">
+                    {t("membersLoadError")}
+                  </p>
+                ) : (
+                  <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
+                      <p className="text-sm text-[var(--muted)]">{t("roles.owner")}</p>
+                      <p className="mt-2 text-2xl font-bold">{memberRoleCounts.owner}</p>
+                    </div>
 
-          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--border)] pt-5 text-sm text-[var(--muted)]">
-            <span className="inline-flex items-center gap-2">
-              <CalendarDays size={16} />
-              {t("createdAt", {
-                date: dateFormatter.format(new Date(project.created_at)),
-              })}
-            </span>
+                    <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
+                      <p className="text-sm text-[var(--muted)]">{t("roles.admin")}</p>
+                      <p className="mt-2 text-2xl font-bold">{memberRoleCounts.admin}</p>
+                    </div>
 
-            <span className="inline-flex items-center gap-2">
-              <Users size={16} />
-              {t("memberCount", { count: members.length })}
-            </span>
-          </div>
+                    <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
+                      <p className="text-sm text-[var(--muted)]">{t("roles.member")}</p>
+                      <p className="mt-2 text-2xl font-bold">{memberRoleCounts.member}</p>
+                    </div>
+                  </div>
+                )}
 
-          {currentMembership ? (
-            <div className="mt-5 rounded-xl bg-[var(--primary-soft)] px-4 py-3 text-sm">
-              <span className="text-[var(--muted)]">{t("yourRole")}: </span>
-              <span className="font-semibold text-[var(--primary)]">
-                {t(`roles.${currentMembership.role}`)}
-              </span>
-            </div>
-          ) : (
-            <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] px-4 py-3 text-sm text-[var(--muted)]">
-              {t("publicReadOnly")}
-            </div>
-          )}
-        </section>
+                <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4 text-sm">
+                  <span className="text-[var(--muted)]">{t("teamMembers")}</span>
+                  <span className="font-bold">{members.length}</span>
+                </div>
+              </div>
 
-        <section className="space-y-5">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="section-eyebrow">{t("teamEyebrow")}</p>
-              <h2 className="mt-1 text-xl font-bold">{t("membersTitle")}</h2>
-            </div>
+            </section>
+          }
+          tasksContent={
+            <section className="min-w-0 space-y-5">
+              {tasksError ? (
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+                  {t("tasksLoadError")}
+                </div>
+              ) : (
+                <TaskBoard
+                  projectId={projectId}
+                  tasks={tasks}
+                  comments={comments}
+                  members={members}
+                  currentUserId={user?.id ?? null}
+                  currentRole={currentMembership?.role ?? null}
+                  initialSelectedTaskId={initialSelectedTaskId}
+                />
+              )}
+            </section>
+          }
+          membersContent={
+            <section className="min-w-0 space-y-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="section-eyebrow">{t("teamEyebrow")}</p>
+                  <h2 className="mt-1 text-xl font-bold">{t("membersTitle")}</h2>
+                </div>
 
-            <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1 text-sm font-semibold text-[var(--muted)]">
-              {members.length}
-            </span>
-          </div>
+                <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1 text-sm font-semibold text-[var(--muted)]">
+                  {members.length}
+                </span>
+              </div>
 
-          {membersError ? (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
-              {t("membersLoadError")}
-            </div>
-          ) : members.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center">
-              <Users size={28} className="mx-auto text-[var(--muted)]" />
-              <p className="mt-3 font-semibold">{t("noMembers")}</p>
-            </div>
-          ) : (
-            <ProjectMembersManager
-              projectId={projectId}
-              currentRole={currentMembership?.role ?? null}
-              members={members}
-            />
-          )}
-        </section>
-
-        <section className="space-y-5">
-          {tasksError ? (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
-              {t("tasksLoadError")}
-            </div>
-          ) : (
-            <TaskBoard
-              projectId={projectId}
-              tasks={tasks}
-              comments={comments}
-              members={members}
-              currentUserId={user?.id ?? null}
-              currentRole={currentMembership?.role ?? null}
-              initialSelectedTaskId={initialSelectedTaskId}
-            />
-          )}
-        </section>
-      </div>
+              {membersError ? (
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">
+                  {t("membersLoadError")}
+                </div>
+              ) : members.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center">
+                  <Users size={28} className="mx-auto text-[var(--muted)]" />
+                  <p className="mt-3 font-semibold">{t("noMembers")}</p>
+                </div>
+              ) : (
+                <ProjectMembersManager
+                  projectId={projectId}
+                  currentRole={currentMembership?.role ?? null}
+                  members={members}
+                />
+              )}
+            </section>
+          }
+      />
     </main>
   );
 }

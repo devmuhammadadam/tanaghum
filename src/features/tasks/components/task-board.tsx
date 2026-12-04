@@ -412,7 +412,8 @@ export default function TaskBoard({
         </form>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="w-full overflow-x-auto pb-3">
+        <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4">
         {columns.map(({ status, icon: StatusIcon }) => {
           const columnTasks = tasks.filter(
             (task) => task.status === status,
@@ -502,6 +503,7 @@ export default function TaskBoard({
             </section>
           );
         })}
+        </div>
       </div>
 
       {selectedTask && (

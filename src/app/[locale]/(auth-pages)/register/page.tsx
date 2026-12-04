@@ -34,14 +34,6 @@ export default async function RegisterPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-16">
       <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="mb-10 inline-flex items-center gap-2 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"
-        >
-          <BackIcon size={17} />
-          {t("backHome")}
-        </Link>
-
         <div className="mb-8 flex items-center gap-3">
           <span className="flex size-12 items-center justify-center rounded-2xl bg-[var(--primary)] text-white">
             <Layers3 size={24} />
