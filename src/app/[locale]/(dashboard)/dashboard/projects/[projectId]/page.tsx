@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
+import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowLeft,
@@ -19,6 +20,7 @@ import type { ProjectRole } from "@/features/projects/schemas";
 
 type ProjectPageProps = {
   params: Promise<{ projectId: string }>;
+  searchParams: Promise<{ task?: string | string[] }>;
 };
 
 type ProjectMember = {
@@ -31,8 +33,12 @@ type ProjectMember = {
   } | null;
 };
 
-export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
+export default async function ProjectDetailsPage({
+  params,
+  searchParams,
+}: ProjectPageProps) {
   const { projectId } = await params;
+  const { task: requestedTask } = await searchParams;
   const locale = await getLocale();
 
   const t = await getTranslations("projects.details");
@@ -150,6 +156,19 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
         : null,
     };
   });
+
+  const taskIdSchema = z.string().uuid();
+
+  const parsedTaskId =
+    typeof requestedTask === "string"
+      ? taskIdSchema.safeParse(requestedTask)
+      : null;
+
+  const initialSelectedTaskId =
+    parsedTaskId?.success &&
+    tasks.some((task) => task.id === parsedTaskId.data)
+      ? parsedTaskId.data
+      : null;
 
   // Load all task comments in one query.
   const taskIds = tasks.map((task) => task.id);
@@ -331,6 +350,7 @@ export default async function ProjectDetailsPage({ params }: ProjectPageProps) {
               members={members}
               currentUserId={user?.id ?? null}
               currentRole={currentMembership?.role ?? null}
+              initialSelectedTaskId={initialSelectedTaskId}
             />
           )}
         </section>
