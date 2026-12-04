@@ -50,7 +50,7 @@
     "ctaTitle": "Bring Your Team’s Work Into Harmony.",
     "ctaDescription": "Bring your projects, tasks, and team together in one place. Organize work, track progress, and help everyone collaborate with clarity and ease.",
     "footer": "Where teams work in harmony.",
-    "openDashboard": "Open dashboard",
+    "openDashboard": "Dashboard",
     "copyright": "All rights reserved."
   },
   "auth": {
@@ -246,5 +246,46 @@
       "noDescription": "No description provided.",
       "assigneeLabel": "Assigned to:"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "openNotifications": "Open notifications",
+    "markAllRead": "Mark all as read",
+    "loading": "Loading notifications",
+    "emptyTitle": "No notifications",
+    "emptyDescription": "Your new notifications will appear here.",
+    "openItem": "Select to view details",
+    "types": {
+      "project_member_added": "You were added to a project",
+      "project_member_removed": "You were removed from a project",
+      "project_member_role_changed": "Your project role was changed",
+      "task_assigned": "A task was assigned to you",
+      "task_unassigned": "A task assignment was removed",
+      "task_status_changed": "A task status was changed",
+      "task_updated": "A task was updated",
+      "task_comment_created": "A new task comment was added"
+    },
+    "deleteAll": "Delete all",
+    "deleteNotification": "Delete notification",
+    "confirmDeleteAll": "Are you sure you want to delete all notifications?"
+  },
+  "profile": {
+    "eyebrow": "ACCOUNT SETTINGS",
+    "title": "Profile Settings",
+    "description": "Manage your personal information and profile details.",
+    "personalInformation": "Personal Information",
+    "personalInformationDescription": "Update the information associated with your account.",
+    "fullName": "Full Name",
+    "email": "Email Address",
+    "emailReadOnly": "Your email address is managed by your authentication account.",
+    "saving": "Saving...",
+    "saveChanges": "Save Changes",
+    "nameRequired": "Please enter your full name.",
+    "nameTooLong": "Your name must not exceed 100 characters.",
+    "invalidAvatarUrl": "Please provide a valid avatar URL.",
+    "invalidInput": "Please check the submitted information.",
+    "updateFailed": "Failed to update your profile. Please try again.",
+    "updatedSuccessfully": "Your profile has been updated successfully.",
+    "settings": "Settings"
   }
 }

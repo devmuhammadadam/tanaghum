@@ -50,7 +50,7 @@
     "ctaTitle": "اجعل عمل فريقك أكثر تناغمًا.",
     "ctaDescription": "اجمع مشاريعك ومهامك وفريقك في مكان واحد. نظّم العمل، تابع التقدم، وامنح فريقك مساحة للعمل معًا بوضوح وسلاسة.",
     "footer": "حيث تعمل الفرق بتناغم.",
-    "openDashboard": "افتح لوحة التحكم",
+    "openDashboard": "لوحة التحكم",
     "copyright": "جميع الحقوق محفوظة."
   },
   "auth": {
@@ -246,5 +246,46 @@
       "noDescription": "لا يوجد وصف لهذه المهمة.",
       "assigneeLabel": "المسؤول عنها:"
     }
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "openNotifications": "فتح الإشعارات",
+    "markAllRead": "تحديد الكل كمقروء",
+    "loading": "جارٍ تحميل الإشعارات",
+    "emptyTitle": "لا توجد إشعارات",
+    "emptyDescription": "ستظهر إشعاراتك الجديدة هنا.",
+    "openItem": "اضغط لعرض التفاصيل",
+    "types": {
+      "project_member_added": "تمت إضافتك إلى مشروع",
+      "project_member_removed": "تمت إزالتك من مشروع",
+      "project_member_role_changed": "تم تغيير دورك في المشروع",
+      "task_assigned": "تم إسناد مهمة إليك",
+      "task_unassigned": "تم إلغاء إسناد مهمة",
+      "task_status_changed": "تم تغيير حالة مهمة",
+      "task_updated": "تم تحديث مهمة",
+      "task_comment_created": "تعليق جديد على مهمة"
+    },
+    "deleteAll": "حذف الكل",
+    "deleteNotification": "حذف الإشعار",
+    "confirmDeleteAll": "هل أنت متأكد من حذف جميع الإشعارات؟"
+  },
+  "profile": {
+    "eyebrow": "إعدادات الحساب",
+    "title": "إعدادات الملف الشخصي",
+    "description": "أدر معلوماتك الشخصية وتفاصيل ملفك الشخصي.",
+    "personalInformation": "المعلومات الشخصية",
+    "personalInformationDescription": "حدّث المعلومات المرتبطة بحسابك.",
+    "fullName": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "emailReadOnly": "تتم إدارة بريدك الإلكتروني من خلال حساب المصادقة الخاص بك.",
+    "saving": "جارٍ الحفظ...",
+    "saveChanges": "حفظ التغييرات",
+    "nameRequired": "يرجى إدخال الاسم الكامل.",
+    "nameTooLong": "يجب ألا يتجاوز الاسم 100 حرف.",
+    "invalidAvatarUrl": "يرجى إدخال رابط صالح للصورة الشخصية.",
+    "invalidInput": "يرجى مراجعة البيانات المدخلة.",
+    "updateFailed": "تعذر تحديث الملف الشخصي. يرجى المحاولة مرة أخرى.",
+    "updatedSuccessfully": "تم تحديث الملف الشخصي بنجاح.",
+    "settings": "الإعدادات"
   }
 }
