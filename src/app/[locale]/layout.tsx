@@ -82,6 +82,7 @@ export default async function LocaleLayout({
   } = await supabase.auth.getUser();
 
   let currentUser: {
+    id: string;
     fullName: string | null;
     avatarUrl: string | null;
   } | null = null;
@@ -118,7 +119,11 @@ export default async function LocaleLayout({
       }
     }
 
-    currentUser = { fullName, avatarUrl };
+    currentUser = {
+      id: user.id,
+      fullName,
+      avatarUrl,
+    };
   }
 
   return (
