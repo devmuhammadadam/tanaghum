@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   Check,
@@ -46,6 +46,7 @@ type Props = {
   members: Member[];
   currentUserId: string | null;
   currentRole: ProjectRole | null;
+  initialSelectedTaskId?: string | null;
 };
 
 type FormState = {
@@ -78,14 +79,21 @@ export default function TaskBoard({
   members,
   currentUserId,
   currentRole,
+  initialSelectedTaskId = null,
 }: Props) {
   const t = useTranslations("tasks");
   const router = useRouter();
+  const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
   const [isCreating, setIsCreating] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
+    initialSelectedTaskId,
+  );
+
+  const selectedTask =
+    tasks.find((task) => task.id === selectedTaskId) ?? null;
   const [form, setForm] = useState<FormState>(initialForm);
   const [feedback, setFeedback] = useState<TaskActionResult | null>(null);
 
@@ -157,7 +165,7 @@ export default function TaskBoard({
   }
 
   function openEdit(task: Task) {
-    setSelectedTask(null);
+    setSelectedTaskId(null);
     setFeedback(null);
     setIsCreating(false);
     setEditingTask(task);
@@ -220,7 +228,7 @@ export default function TaskBoard({
         setFeedback(result);
 
         if (result.status === "success") {
-          setSelectedTask(null);
+          setSelectedTaskId(null);
           router.refresh();
         }
       } catch {
@@ -470,7 +478,7 @@ export default function TaskBoard({
 
                       <button
                         type="button"
-                        onClick={() => setSelectedTask(task)}
+                        onClick={() => setSelectedTaskId(task.id)}
                         className="text-xs font-semibold text-[var(--primary)] transition hover:underline"
                       >
                         {t("details.view")}
@@ -512,7 +520,13 @@ export default function TaskBoard({
                 t("unknownMember")
               : t("unassigned")
           }
-          onClose={() => setSelectedTask(null)}
+          onClose={() => {
+            setSelectedTaskId(null);
+
+            if (initialSelectedTaskId) {
+              router.replace(pathname, { scroll: false });
+            }
+          }}
           onEdit={openEdit}
           onDelete={removeTask}
           onChangeStatus={changeStatus}
