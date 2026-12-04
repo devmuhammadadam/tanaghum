@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   ArrowUpRight,
+  ChevronDown,
   LayoutGrid,
   LogOut,
   Menu,
+  Settings,
   UserRound,
   X,
 } from "lucide-react";
@@ -15,10 +17,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { AppearanceControls } from "@/components/appearance-controls";
 import { signOutAction } from "@/lib/auth/actions";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 type SiteHeaderProps = {
   locale: "en" | "ar";
   currentUser: {
+    id: string;
     fullName: string | null;
     avatarUrl: string | null;
   } | null;
@@ -29,24 +33,36 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
   const app = useTranslations("app");
   const dashboard = useTranslations("dashboard");
   const appearance = useTranslations("appearance");
+  const profile = useTranslations("profile");
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isMobileAccountMenuOpen, setIsMobileAccountMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleOutsideClick(event: PointerEvent) {
-      if (
-        menuRef.current &&
-        event.target instanceof Node &&
-        !menuRef.current.contains(event.target)
-      ) {
+      if (!(event.target instanceof Node)) return;
+
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsMenuOpen(false);
+        setIsMobileAccountMenuOpen(false);
+      }
+
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target)
+      ) {
+        setIsAccountMenuOpen(false);
       }
     }
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsMenuOpen(false);
+        setIsAccountMenuOpen(false);
+        setIsMobileAccountMenuOpen(false);
       }
     }
 
@@ -97,6 +113,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
 
   function closeMenu() {
     setIsMenuOpen(false);
+    setIsMobileAccountMenuOpen(false);
   }
 
   return (
@@ -153,33 +170,68 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
         {/* Controls and account actions */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <AppearanceControls />
+          {currentUser && (
+            <NotificationBell userId={currentUser.id} locale={locale} />
+          )}
+
+          {currentUser && (
+            <div ref={accountMenuRef} className="relative hidden md:block">
+              <button
+                type="button"
+                onClick={() => setIsAccountMenuOpen((open) => !open)}
+                aria-expanded={isAccountMenuOpen}
+                aria-haspopup="menu"
+                aria-label={displayName}
+                className="flex min-h-10 items-center gap-2 rounded-xl p-1.5 text-foreground transition-colors hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {avatar}
+                <span className="hidden max-w-36 truncate text-sm font-bold md:block">
+                  {displayName}
+                </span>
+              </button>
+
+              {isAccountMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute end-0 top-[calc(100%+0.75rem)] z-50 w-56 rounded-2xl border border-border bg-surface p-2 shadow-[0_18px_45px_rgba(20,12,45,0.15)] animate-[mobile-menu-enter_160ms_ease-out]"
+                >
+                  <Link
+                    href="/settings"
+                    role="menuitem"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className={mobileLinkClass}
+                  >
+                    <Settings
+                      size={19}
+                      className="shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{profile("settings")}</span>
+                  </Link>
+
+                  <div className="my-1 h-px bg-border" />
+
+                  <form action={signOutAction} className="w-full">
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="returnTo" value="home" />
+
+                    <button
+                      type="submit"
+                      role="menuitem"
+                      className={`${mobileLinkClass} w-full text-gray-500 hover:bg-gray-500/10 hover:text-gray-500`}
+                    >
+                      <LogOut size={19} aria-hidden="true" />
+                      <span>{dashboard("signOut")}</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Desktop account actions */}
           <div className="hidden items-center gap-2 md:flex">
-            {currentUser ? (
-              <>
-                {avatar}
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-sm font-bold text-foreground">
-                    {displayName}
-                  </span>
-                </div>
-
-                <form action={signOutAction}>
-                  <input type="hidden" name="locale" value={locale} />
-                  <input type="hidden" name="returnTo" value="home" />
-
-                  <button
-                    type="submit"
-                    className={`${controlClass} text-gray-500 hover:border-gray-500/40 hover:bg-gray-500/10 hover:text-gray-500`}
-                    aria-label={dashboard("signOut")}
-                    title={dashboard("signOut")}
-                  >
-                    <LogOut size={18} aria-hidden="true" />
-                  </button>
-                </form>
-              </>
-            ) : (
+            {!currentUser && (
               <>
                 <Link href="/login" className={controlClass}>
                   {t("login")}
@@ -223,15 +275,70 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                   {currentUser ? (
                     <>
                       {/* Account information */}
-                      <div className="flex items-center gap-3 rounded-xl p-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setIsMobileAccountMenuOpen((open) => !open)
+                        }
+                        aria-expanded={isMobileAccountMenuOpen}
+                        aria-controls="mobile-account-menu"
+                        className="flex min-h-14 w-full items-center gap-3 rounded-xl p-3 text-start transition-colors hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
                         {avatar}
 
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <span className="truncate text-sm font-bold text-foreground">
-                            {displayName}
-                          </span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-bold text-foreground">
+                          {displayName}
+                        </span>
+
+                        <ChevronDown
+                          size={18}
+                          className={`shrink-0 text-muted-foreground transition-transform ${
+                            isMobileAccountMenuOpen ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isMobileAccountMenuOpen && (
+                        <div
+                          id="mobile-account-menu"
+                          className="ms-3 mt-1 space-y-1 border-s border-border ps-3"
+                        >
+                          <Link
+                            href="/settings"
+                            onClick={closeMenu}
+                            className={mobileLinkClass}
+                          >
+                            <Settings
+                              size={19}
+                              className="shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                            <span>{profile("settings")}</span>
+                          </Link>
+
+                          <form action={signOutAction} className="w-full">
+                            <input
+                              type="hidden"
+                              name="locale"
+                              value={locale}
+                            />
+                            <input
+                              type="hidden"
+                              name="returnTo"
+                              value="home"
+                            />
+
+                            <button
+                              type="submit"
+                              className={`${mobileLinkClass} w-full text-gray-500 hover:bg-gray-500/10 hover:text-gray-500`}
+                            >
+                              <LogOut size={19} aria-hidden="true" />
+                              <span>{dashboard("signOut")}</span>
+                            </button>
+                          </form>
                         </div>
-                      </div>
+                      )}
 
                       <div className="my-1 h-px bg-border" />
 
@@ -247,21 +354,6 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                         />
                         <span>{t("openDashboard")}</span>
                       </Link>
-
-                      <div className="my-1 h-px bg-border" />
-
-                      <form action={signOutAction} className="w-full">
-                        <input type="hidden" name="locale" value={locale} />
-                        <input type="hidden" name="returnTo" value="home" />
-
-                        <button
-                          type="submit"
-                          className={`${mobileLinkClass} w-full text-gray-500 hover:bg-gray-500/10 hover:text-gray-500`}
-                        >
-                          <LogOut size={19} aria-hidden="true" />
-                          <span>{dashboard("signOut")}</span>
-                        </button>
-                      </form>
                     </>
                   ) : (
                     <>
