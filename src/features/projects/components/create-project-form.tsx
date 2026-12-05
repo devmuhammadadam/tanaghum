@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Plus, X } from "lucide-react";
-import { LoadingIndicator } from "@/components/loading";
 
+import { LoadingIndicator } from "@/components/loading";
 import {
   createProjectAction,
   type ProjectActionState,
@@ -17,18 +18,30 @@ const initialState: ProjectActionState = {
 
 export default function CreateProjectForm() {
   const t = useTranslations("projects");
-  const [isOpen, setIsOpen] = useState(false);
+  const router = useRouter();
 
-  const closeModal = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+  const [isOpen, setIsOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const [state, formAction, isPending] = useActionState(
+    createProjectAction,
+    initialState
+  );
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (state.status !== "success") return;
+
+    formRef.current?.reset();
+    setIsOpen(false);
+    router.refresh();
+  }, [state, router]);
+
+  useEffect(() => {
+    if (!isOpen || isPending) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        closeModal();
+        setIsOpen(false);
       }
     }
 
@@ -37,7 +50,12 @@ export default function CreateProjectForm() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, closeModal]);
+  }, [isOpen, isPending]);
+
+  function closeModal() {
+    if (isPending) return;
+    setIsOpen(false);
+  }
 
   return (
     <>
@@ -53,20 +71,24 @@ export default function CreateProjectForm() {
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
-          onClick={closeModal}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
+          }}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-project-title"
             className="relative my-auto w-full max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl sm:p-8"
-            onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               onClick={closeModal}
-              aria-label={t("createTitle")}
-              className="absolute end-5 top-5 flex size-9 items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
+              disabled={isPending}
+              aria-label={t("cancel")}
+              className="absolute end-5 top-5 flex size-9 items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <X size={20} />
             </button>
@@ -90,116 +112,108 @@ export default function CreateProjectForm() {
               </div>
             </div>
 
-            <CreateProjectModalForm onSuccess={closeModal} />
+            <form
+              ref={formRef}
+              action={formAction}
+              className="space-y-5"
+            >
+              <div>
+                <label htmlFor="project-name" className="form-label">
+                  {t("nameLabel")}
+                </label>
+
+                <input
+                  id="project-name"
+                  name="name"
+                  type="text"
+                  required
+                  maxLength={100}
+                  placeholder={t("namePlaceholder")}
+                  className="form-input"
+                  disabled={isPending}
+                  autoFocus
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="project-description"
+                  className="form-label"
+                >
+                  {t("descriptionLabel")}
+                </label>
+
+                <textarea
+                  id="project-description"
+                  name="description"
+                  rows={3}
+                  maxLength={1000}
+                  placeholder={t("descriptionPlaceholder")}
+                  className="form-input min-h-28 resize-y"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="project-visibility"
+                  className="form-label"
+                >
+                  {t("visibilityLabel")}
+                </label>
+
+                <select
+                  id="project-visibility"
+                  name="visibility"
+                  defaultValue="public"
+                  className="form-input"
+                  disabled={isPending}
+                >
+                  <option value="public">{t("public")}</option>
+                  <option value="private">{t("private")}</option>
+                </select>
+              </div>
+
+              {state.status === "error" && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400"
+                >
+                  {t.has(state.message)
+                    ? t(state.message)
+                    : t("creationFailed")}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="primary-button flex-1 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isPending ? (
+                    <LoadingIndicator label={t("creating")} size="sm" />
+                  ) : (
+                    <>
+                      <Plus size={17} />
+                      {t("createButton")}
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  disabled={isPending}
+                  className="secondary-button disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {t("cancel")}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
     </>
-  );
-}
-
-function CreateProjectModalForm({
-  onSuccess,
-}: {
-  onSuccess: () => void;
-}) {
-  const t = useTranslations("projects");
-
-  const [state, formAction, isPending] = useActionState(
-    createProjectAction,
-    initialState
-  );
-
-  useEffect(() => {
-    if (state.status === "success") {
-      onSuccess();
-    }
-  }, [state.status, onSuccess]);
-
-  return (
-    <form action={formAction} className="space-y-5">
-      <div>
-        <label htmlFor="project-name" className="form-label">
-          {t("nameLabel")}
-        </label>
-
-        <input
-          id="project-name"
-          name="name"
-          type="text"
-          required
-          maxLength={100}
-          placeholder={t("namePlaceholder")}
-          className="form-input"
-          disabled={isPending}
-          autoFocus
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="project-description"
-          className="form-label"
-        >
-          {t("descriptionLabel")}
-        </label>
-
-        <textarea
-          id="project-description"
-          name="description"
-          rows={3}
-          maxLength={1000}
-          placeholder={t("descriptionPlaceholder")}
-          className="form-input min-h-28 resize-y"
-          disabled={isPending}
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="project-visibility"
-          className="form-label"
-        >
-          {t("visibilityLabel")}
-        </label>
-
-        <select
-          id="project-visibility"
-          name="visibility"
-          defaultValue="public"
-          className="form-input"
-          disabled={isPending}
-        >
-          <option value="public">{t("public")}</option>
-          <option value="private">{t("private")}</option>
-        </select>
-      </div>
-
-      {state.status === "error" && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400"
-        >
-          {t.has(state.message)
-            ? t(state.message)
-            : t("creationFailed")}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className="primary-button w-full"
-      >
-        {isPending ? (
-          <LoadingIndicator label={t("creating")} size="sm" />
-        ) : (
-          <>
-            <Plus size={17} />
-            {t("createButton")}
-          </>
-        )}
-      </button>
-    </form>
   );
 }
