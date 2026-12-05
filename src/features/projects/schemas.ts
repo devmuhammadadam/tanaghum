@@ -6,6 +6,10 @@ export const createProjectSchema = z.object({
   visibility: z.enum(["public", "private"]),
 });
 
+export const updateProjectSchema = createProjectSchema.extend({
+  projectId: z.string().uuid("invalidInput"),
+});
+
 export const findProjectInviteCandidateSchema = z.object({
   projectId: z.string().uuid("invalidInput"),
   email: z.string().trim().email("invalidEmail").max(254, "invalidEmail"),
@@ -27,7 +31,10 @@ export const updateProjectMemberRoleSchema = projectMemberSchema.extend({
 });
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
+export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
+
 export type ProjectRole = "owner" | "admin" | "member";
+
 export type ProjectMemberCandidate = {
   user_id: string;
   email: string;
