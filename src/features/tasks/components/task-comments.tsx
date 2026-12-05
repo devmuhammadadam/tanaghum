@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessageSquare, Pencil, Send, Trash2, X } from "lucide-react";
+import { LoadingIndicator } from "@/components/loading";
 
 import {
   createCommentAction,
@@ -30,6 +31,7 @@ export default function TaskComments({
   currentRole,
 }: Props) {
   const t = useTranslations("tasks");
+  const tl = useTranslations("loading");
   const router = useRouter();
 
   const [content, setContent] = useState("");
@@ -213,7 +215,11 @@ export default function TaskComments({
                         disabled={isPending || !editingContent.trim()}
                         className="primary-button !px-3 !py-2 text-xs"
                       >
-                        {t("comments.save")}
+                        {isPending ? (
+                          <LoadingIndicator label={tl("saving")} size="sm" />
+                        ) : (
+                          t("comments.save")
+                        )}
                       </button>
                       <button
                         type="button"
@@ -266,8 +272,14 @@ export default function TaskComments({
               disabled={isPending || !content.trim()}
               className="primary-button !px-3 !py-2 text-xs"
             >
-              <Send size={13} />
-              {t("comments.add")}
+              {isPending ? (
+                <LoadingIndicator label={tl("creating")} size="sm" />
+              ) : (
+                <>
+                  <Send size={13} />
+                  {t("comments.add")}
+                </>
+              )}
             </button>
           </div>
         </form>
