@@ -11,6 +11,7 @@ import {
   findProjectInviteCandidateSchema,
   projectMemberSchema,
   updateProjectMemberRoleSchema,
+  updateProjectSchema,
   type ProjectMemberCandidate,
 } from "./schemas";
 
@@ -78,9 +79,88 @@ export async function createProjectAction(
     return { status: "error", message: "creationFailed" };
   }
 
+  revalidateProject(locale, projectId);
+
+  return {
+    status: "success",
+    message: "createdSuccessfully",
+  };
+}
+
+export async function updateProjectAction(
+  projectId: string,
+  _previousState: ProjectActionState,
+  formData: FormData
+): Promise<ProjectActionState> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = updateProjectSchema.safeParse({
+    projectId,
+    name: formData.get("name"),
+    description: formData.get("description") || undefined,
+    visibility: formData.get("visibility"),
+  });
+
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "invalidInput",
+    };
+  }
+
+  const {
+    projectId: validatedProjectId,
+    name,
+    description,
+    visibility,
+  } = validation.data;
+
+  const { error } = await supabase.rpc("update_project", {
+    p_project_id: validatedProjectId,
+    p_name: name,
+    p_description: description || null,
+    p_visibility: visibility,
+  });
+
+  if (error) {
+    console.error("Project update failed:", error);
+    return { status: "error", message: "updateFailed" };
+  }
+
+  revalidateProject(locale, validatedProjectId);
+
+  return {
+    status: "success",
+    message: "updatedSuccessfully",
+  };
+}
+
+export async function deleteProjectAction(
+  projectId: string
+): Promise<ProjectActionState> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = projectMemberSchema.shape.projectId.safeParse(projectId);
+
+  if (!validation.success) {
+    return { status: "error", message: "invalidInput" };
+  }
+
+  const { error } = await supabase.rpc("delete_project", {
+    p_project_id: validation.data,
+  });
+
+  if (error) {
+    console.error("Project deletion failed:", error);
+    return { status: "error", message: "deletionFailed" };
+  }
+
   revalidatePath(`/${locale}/dashboard`);
 
-  return { status: "success", message: "createdSuccessfully" };
+  return {
+    status: "success",
+    message: "deletedSuccessfully",
+  };
 }
 
 export async function findProjectInviteCandidateAction(
@@ -227,4 +307,32 @@ export async function updateProjectMemberRoleAction(
   revalidateProject(locale, projectId);
 
   return { status: "success", message: "memberRoleUpdated" };
+}
+
+export async function leaveProjectAction(
+  projectId: string
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation =
+    projectMemberSchema.shape.projectId.safeParse(projectId);
+
+  if (!validation.success) {
+    return { status: "error", message: "invalidInput" };
+  }
+
+  const validatedProjectId = validation.data;
+
+  const { error } = await supabase.rpc("leave_project", {
+    p_project_id: validatedProjectId,
+  });
+
+  if (error) {
+    console.error("Leaving project failed:", error);
+    return { status: "error", message: "projectLeaveFailed" };
+  }
+
+  revalidateProject(locale, validatedProjectId);
+
+  return { status: "success", message: "projectLeft" };
 }
