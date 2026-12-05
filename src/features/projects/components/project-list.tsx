@@ -14,9 +14,7 @@ type ProjectListProps = {
   projects: Project[];
 };
 
-export default async function ProjectList({
-  projects,
-}: ProjectListProps) {
+export default async function ProjectList({ projects }: ProjectListProps) {
   const t = await getTranslations("projects");
 
   if (projects.length === 0) {
@@ -26,9 +24,7 @@ export default async function ProjectList({
           <FolderKanban size={26} />
         </div>
 
-        <h3 className="mt-5 text-lg font-bold">
-          {t("emptyTitle")}
-        </h3>
+        <h3 className="mt-5 text-lg font-bold">{t("emptyTitle")}</h3>
 
         <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[var(--muted)]">
           {t("emptyDescription")}
@@ -43,7 +39,19 @@ export default async function ProjectList({
         <Link
           key={project.id}
           href={`/dashboard/projects/${project.id}`}
-          className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[var(--shadow-md)]"
+          className="
+            group rounded-2xl border border-[var(--border)]
+            bg-[var(--surface)] p-6
+            transition-all duration-200
+            hover:-translate-y-1
+            hover:border-[var(--primary)]
+            hover:shadow-[var(--shadow-md)]
+            active:scale-[0.98]
+            active:border-[var(--primary)]
+            focus-visible:outline-2
+            focus-visible:outline-offset-4
+            focus-visible:outline-[var(--primary)]
+          "
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
