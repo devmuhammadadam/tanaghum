@@ -8,6 +8,7 @@ import arMessages from "../../../messages/ar.json";
 import { notFound } from "next/navigation";
 
 import { Providers } from "@/components/providers";
+import { NavigationLoadingProvider } from "@/components/loading";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { createClient } from "@/lib/supabase/server";
@@ -136,16 +137,18 @@ export default async function LocaleLayout({
       <body className="min-h-full flex flex-col">
         <Providers>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <div className="flex min-h-screen flex-col">
-              <SiteHeader
-                locale={locale as "en" | "ar"}
-                currentUser={currentUser}
-              />
+            <NavigationLoadingProvider>
+              <div className="flex min-h-screen flex-col">
+                <SiteHeader
+                  locale={locale as "en" | "ar"}
+                  currentUser={currentUser}
+                />
 
-              <div className="flex-1">{children}</div>
+                <div className="flex-1">{children}</div>
 
-              <SiteFooter />
-            </div>
+                <SiteFooter />
+              </div>
+            </NavigationLoadingProvider>
           </NextIntlClientProvider>
         </Providers>
       </body>
