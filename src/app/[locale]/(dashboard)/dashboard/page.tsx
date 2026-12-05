@@ -1,12 +1,10 @@
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Layers3, FolderKanban } from "lucide-react";
+import { Layers3 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
-import CreateProjectForm from "@/features/projects/components/create-project-form";
-import ProjectList, {
-  type Project,
-} from "@/features/projects/components/project-list";
+import DashboardProjects from "@/features/projects/components/dashboard-projects";
+import type { Project } from "@/features/projects/types";
 
 export default async function DashboardPage() {
   const locale = await getLocale();
@@ -33,7 +31,7 @@ export default async function DashboardPage() {
   const { data: memberships, error: membershipsError } =
     await supabase
       .from("project_members")
-      .select("project_id")
+      .select("project_id, role")
       .eq("user_id", user.id);
 
   if (membershipsError) {
@@ -42,6 +40,13 @@ export default async function DashboardPage() {
 
   const projectIds = (memberships ?? []).map(
     (membership) => membership.project_id
+  );
+
+  const roleByProjectId = new Map(
+    (memberships ?? []).map((membership) => [
+      membership.project_id,
+      membership.role,
+    ])
   );
 
   let projects: Project[] = [];
@@ -56,7 +61,10 @@ export default async function DashboardPage() {
     if (error) {
       console.error("Failed to load projects:", error);
     } else {
-      projects = (data ?? []) as Project[];
+      projects = (data ?? []).map((project) => ({
+        ...project,
+        role: roleByProjectId.get(project.id) as Project["role"],
+      }));
     }
   }
 
@@ -81,28 +89,7 @@ export default async function DashboardPage() {
           </p>
         </section>
 
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <FolderKanban
-                size={22}
-                className="text-[var(--primary)]"
-              />
-
-              <h2 className="text-xl font-bold">
-                {projectsT("myProjects")}
-              </h2>
-
-              <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-                {projects.length}
-              </span>
-            </div>
-
-            <CreateProjectForm />
-          </div>
-
-          <ProjectList projects={projects} />
-        </section>
+        <DashboardProjects initialProjects={projects} />
       </div>
     </main>
   );
