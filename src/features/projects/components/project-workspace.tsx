@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   FolderKanban,
   ListTodo,
@@ -26,7 +26,24 @@ export default function ProjectWorkspace({
   const [activeSection, setActiveSection] = useState<
     "overview" | "tasks" | "members"
   >("overview");
+
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 639px)");
+
+    setIsCollapsed(mediaQuery.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsCollapsed(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  }, []);
 
   return (
     <div className="flex min-h-[calc(100dvh-5.5rem)] w-full min-w-0 items-stretch gap-0 sm:min-h-[calc(100dvh-6rem)]">
@@ -108,18 +125,21 @@ export default function ProjectWorkspace({
 
       <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
         <div className="mx-auto w-full max-w-5xl space-y-8"></div>
+
         <div
           hidden={activeSection !== "overview"}
           className="mx-auto w-full max-w-5xl"
         >
           {overviewContent}
         </div>
+
         <div
           hidden={activeSection !== "tasks"}
           className="mx-auto w-full max-w-5xl"
         >
           {tasksContent}
         </div>
+
         <div
           hidden={activeSection !== "members"}
           className="mx-auto w-full max-w-5xl"
