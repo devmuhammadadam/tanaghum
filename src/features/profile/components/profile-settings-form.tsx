@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { LoadingIndicator } from "@/components/loading";
 
 import { updateProfileAction } from "@/features/profile/actions";
 import AvatarUpload from "@/features/profile/components/avatar-upload";
@@ -23,6 +24,7 @@ export default function ProfileSettingsForm({
   avatarUrl,
 }: ProfileSettingsFormProps) {
   const t = useTranslations("profile");
+  const tl = useTranslations("loading");
 
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
@@ -96,7 +98,11 @@ export default function ProfileSettingsForm({
           disabled={isPending}
           className="rounded-xl bg-[var(--primary)] px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? t("saving") : t("saveChanges")}
+          {isPending ? (
+            <LoadingIndicator label={tl("saving")} size="sm" />
+          ) : (
+            t("saveChanges")
+          )}
         </button>
       </form>
     </section>
