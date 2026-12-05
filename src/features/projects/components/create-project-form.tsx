@@ -2,7 +2,8 @@
 
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { LoaderCircle, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
+import { LoadingIndicator } from "@/components/loading";
 
 import {
   createProjectAction,
@@ -191,10 +192,7 @@ function CreateProjectModalForm({
         className="primary-button w-full"
       >
         {isPending ? (
-          <>
-            <LoaderCircle size={17} className="animate-spin" />
-            {t("creating")}
-          </>
+          <LoadingIndicator label={t("creating")} size="sm" />
         ) : (
           <>
             <Plus size={17} />
