@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -335,7 +336,17 @@ export default function AvatarUpload({ avatarUrl, fullName }: Props) {
                 disabled={isBusy}
                 className="rounded-xl border border-red-500/30 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isArabic ? "حذف الصورة" : "Remove picture"}
+                {isPending ? (
+                  <>
+                    <LoaderCircle
+                      size={15}
+                      className="me-2 inline animate-loading-spin"
+                    />
+                    {isArabic ? "جارٍ الحذف..." : "Removing picture..."}
+                  </>
+                ) : (
+                  isArabic ? "حذف الصورة" : "Remove picture"
+                )}
               </button>
             )}
           </div>
@@ -433,13 +444,19 @@ export default function AvatarUpload({ avatarUrl, fullName }: Props) {
                 disabled={isUploading || !croppedAreaPixels}
                 className="rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isUploading
-                  ? isArabic
-                    ? "جارٍ الحفظ..."
-                    : "Saving..."
-                  : isArabic
-                    ? "حفظ الصورة"
-                    : "Save picture"}
+                {isUploading ? (
+                  <>
+                    <LoaderCircle
+                      size={16}
+                      className="me-2 inline animate-loading-spin"
+                    />
+                    {isArabic ? "جارٍ رفع الصورة..." : "Uploading picture..."}
+                  </>
+                ) : isArabic ? (
+                  "حفظ الصورة"
+                ) : (
+                  "Save picture"
+                )}
               </button>
             </div>
           </div>
