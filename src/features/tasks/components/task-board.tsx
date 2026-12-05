@@ -8,7 +8,6 @@ import {
   Circle,
   CircleDashed,
   ClipboardList,
-  LoaderCircle,
   Plus,
   X,
 } from "lucide-react";
@@ -28,6 +27,7 @@ import type {
 import type { ProjectRole } from "@/features/projects/schemas";
 import TaskDetailsDialog from "./task-details-dialog";
 import type { TaskComment } from "../comment-types";
+import { LoadingIndicator } from "@/components/loading";
 
 type Member = {
   user_id: string;
@@ -82,6 +82,7 @@ export default function TaskBoard({
   initialSelectedTaskId = null,
 }: Props) {
   const t = useTranslations("tasks");
+  const tl = useTranslations("loading");
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -260,8 +261,14 @@ export default function TaskBoard({
             disabled={isPending || formVisible}
             className="primary-button"
           >
-            <Plus size={17} />
-            {t("createTask")}
+            {isPending ? (
+              <LoadingIndicator label={tl("creating")} size="sm" />
+            ) : (
+              <>
+                <Plus size={17} />
+                {t("createTask")}
+              </>
+            )}
           </button>
         )}
       </div>
@@ -393,11 +400,16 @@ export default function TaskBoard({
               className="primary-button"
             >
               {isPending ? (
-                <LoaderCircle size={17} className="animate-spin" />
+                <LoadingIndicator
+                  label={tl(editingTask ? "updating" : "creating")}
+                  size="sm"
+                />
               ) : (
-                <Check size={17} />
+                <>
+                  <Check size={17} />
+                  {editingTask ? t("saveChanges") : t("createTask")}
+                </>
               )}
-              {editingTask ? t("saveChanges") : t("createTask")}
             </button>
 
             <button
