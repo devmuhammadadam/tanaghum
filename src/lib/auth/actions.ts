@@ -122,6 +122,13 @@ export async function signUpAction(
     });
 
     if (error || !data.user) {
+      console.error("[SIGN_UP_ERROR]", {
+        message: error?.message,
+        status: error?.status,
+        code: error?.code,
+        hasUser: Boolean(data.user),
+      });
+
       return { ...initialState, error: "registrationFailed" };
     }
 
