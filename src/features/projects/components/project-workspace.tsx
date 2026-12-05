@@ -1,49 +1,55 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   FolderKanban,
   ListTodo,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import LeaveProjectDialog from "./leave-project-dialog";
 
 type ProjectWorkspaceProps = {
+  projectId: string;
   overviewContent: ReactNode;
   tasksContent: ReactNode;
   membersContent: ReactNode;
+  settingsContent?: ReactNode;
+  canManageSettings?: boolean;
+  canLeaveProject?: boolean;
 };
 
 export default function ProjectWorkspace({
+  projectId,
   overviewContent,
   tasksContent,
   membersContent,
+  settingsContent,
+  canManageSettings = false,
+  canLeaveProject = false,
 }: ProjectWorkspaceProps) {
   const t = useTranslations("projects.details");
 
   const [activeSection, setActiveSection] = useState<
-    "overview" | "tasks" | "members"
+    "overview" | "tasks" | "members" | "settings"
   >("overview");
 
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const isMobile = useSyncExternalStore(
+    (callback) => {
+      const mediaQuery = window.matchMedia("(max-width: 639px)");
+      mediaQuery.addEventListener("change", callback);
+      return () => mediaQuery.removeEventListener("change", callback);
+    },
+    () => window.matchMedia("(max-width: 639px)").matches,
+    () => false,
+  );
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 639px)");
-
-    setIsCollapsed(mediaQuery.matches);
-
-    const handleChange = (event: MediaQueryListEvent) => {
-      setIsCollapsed(event.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleChange);
-    };
-  }, []);
+  const [manualCollapsed, setManualCollapsed] = useState<boolean | null>(null);
+  const isCollapsed = manualCollapsed ?? isMobile;
 
   return (
     <div className="flex min-h-[calc(100dvh-5.5rem)] w-full min-w-0 items-stretch gap-0 sm:min-h-[calc(100dvh-6rem)]">
@@ -55,7 +61,7 @@ export default function ProjectWorkspace({
       >
         <button
           type="button"
-          onClick={() => setIsCollapsed((current) => !current)}
+          onClick={() => setManualCollapsed(!isCollapsed)}
           aria-label={t(isCollapsed ? "expandSidebar" : "collapseSidebar")}
           title={t(isCollapsed ? "expandSidebar" : "collapseSidebar")}
           className="flex h-10 w-full items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)]"
@@ -120,6 +126,37 @@ export default function ProjectWorkspace({
               <span className="truncate">{t("workspaceMembers")}</span>
             )}
           </button>
+
+          {(canManageSettings || canLeaveProject) && (
+            <>
+              <div className="my-2 h-px bg-[var(--border)]" />
+
+              {canManageSettings && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("settings")}
+                  aria-pressed={activeSection === "settings"}
+                  title={t("workspaceSettings")}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium transition ${
+                    activeSection === "settings"
+                      ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                      : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
+                  } ${isCollapsed ? "justify-center" : "justify-start"}`}
+                >
+                  <Settings size={19} className="shrink-0" />
+                  {!isCollapsed && (
+                    <span className="truncate">{t("workspaceSettings")}</span>
+                  )}
+                </button>
+              )}
+
+              {canLeaveProject && (
+                <div className={isCollapsed ? "flex justify-center" : ""}>
+                  <LeaveProjectDialog projectId={projectId} />
+                </div>
+              )}
+            </>
+          )}
         </nav>
       </aside>
 
@@ -146,6 +183,15 @@ export default function ProjectWorkspace({
         >
           {membersContent}
         </div>
+
+        {canManageSettings && (
+          <div
+            hidden={activeSection !== "settings"}
+            className="mx-auto w-full max-w-5xl"
+          >
+            {settingsContent}
+          </div>
+        )}
       </div>
     </div>
   );
