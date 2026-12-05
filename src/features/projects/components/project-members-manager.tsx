@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { LoadingIndicator } from "@/components/loading";
 import { useRouter } from "next/navigation";
 import {
-  LoaderCircle,
   Search,
   UserPlus,
   UserRound,
@@ -44,6 +44,7 @@ export default function ProjectMembersManager({
   members,
 }: Props) {
   const t = useTranslations("projects.details");
+  const tl = useTranslations("loading");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -172,11 +173,13 @@ export default function ProjectMembersManager({
               className="secondary-button shrink-0"
             >
               {isPending ? (
-                <LoaderCircle size={17} className="animate-spin" />
+                <LoadingIndicator label={tl("updating")} size="sm" />
               ) : (
-                <Search size={17} />
+                <>
+                  <Search size={17} />
+                  {t("searchMember")}
+                </>
               )}
-              {t("searchMember")}
             </button>
           </form>
 
@@ -212,11 +215,13 @@ export default function ProjectMembersManager({
                   className="primary-button"
                 >
                   {isPending ? (
-                    <LoaderCircle size={17} className="animate-spin" />
+                    <LoadingIndicator label={tl("creating")} size="sm" />
                   ) : (
-                    <UserPlus size={17} />
+                    <>
+                      <UserPlus size={17} />
+                      {t("addMember")}
+                    </>
                   )}
-                  {t("addMember")}
                 </button>
               </div>
             </div>
@@ -318,11 +323,13 @@ export default function ProjectMembersManager({
                         className="inline-flex items-center gap-2 rounded-xl border border-red-500/20 px-3 py-2 text-sm text-red-600 transition hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400"
                       >
                         {isPending ? (
-                          <LoaderCircle size={16} className="animate-spin" />
+                          <LoadingIndicator label={tl("deleting")} size="sm" />
                         ) : (
-                          <Trash2 size={16} />
+                          <>
+                            <Trash2 size={16} />
+                            {t("removeMember")}
+                          </>
                         )}
-                        {t("removeMember")}
                       </button>
                     )}
                   </div>
