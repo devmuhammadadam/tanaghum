@@ -309,5 +309,15 @@
     "updateFailed": "Failed to update your profile. Please try again.",
     "updatedSuccessfully": "Your profile has been updated successfully.",
     "settings": "Settings"
+  },
+  "loading": {
+    "general": "Bringing everything together...",
+    "dashboard": "Preparing your workspace...",
+    "project": "Loading your project...",
+    "tasks": "Organizing your tasks...",
+    "saving": "Saving your changes...",
+    "creating": "Creating...",
+    "deleting": "Deleting...",
+    "updating": "Updating..."
   }
 }
