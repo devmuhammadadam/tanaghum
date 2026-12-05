@@ -1,4 +1,3 @@
-import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -7,7 +6,6 @@ import {
   CheckCircle2,
   CircleDashed,
   Clock3,
-  ListTodo,
   FolderKanban,
   Globe,
   Lock,
@@ -17,6 +15,7 @@ import {
 
 import { createClient } from "@/lib/supabase/server";
 import ProjectMembersManager from "@/features/projects/components/project-members-manager";
+import ProjectSettings from "@/features/projects/components/project-settings";
 import ProjectWorkspace from "@/features/projects/components/project-workspace";
 import TaskBoard from "@/features/tasks/components/task-board";
 import type { Task } from "@/features/tasks/schemas";
@@ -100,6 +99,20 @@ export default async function ProjectDetailsPage({
 
   const currentMembership = user
     ? members.find((member) => member.user_id === user.id) ?? null
+    : null;
+
+  // The project owner is authoritative even if their membership row is absent.
+  const settingsRole: ProjectRole | null =
+    user?.id === project.owner_id
+      ? "owner"
+      : currentMembership?.role ?? null;
+
+  const canManageSettings = settingsRole === "owner";
+  const canLeaveProject =
+    settingsRole === "admin" || settingsRole === "member";
+
+  const settingsProject = canManageSettings
+    ? { ...project, role: settingsRole }
     : null;
 
   const { data: tasksData, error: tasksError } = await supabase
@@ -275,6 +288,12 @@ export default async function ProjectDetailsPage({
   return (
     <main className="min-h-screen">
       <ProjectWorkspace
+          projectId={projectId}
+          canManageSettings={canManageSettings}
+          canLeaveProject={canLeaveProject}
+          settingsContent={
+            settingsProject ? <ProjectSettings project={settingsProject} /> : null
+          }
 
           overviewContent={
             <section className="space-y-6">
