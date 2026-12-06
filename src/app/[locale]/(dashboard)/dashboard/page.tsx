@@ -23,8 +23,21 @@ export default async function DashboardPage() {
     redirect(`/${locale}/login`);
   }
 
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("full_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    console.error("Failed to load user profile:", profileError);
+  }
+
+  const metadataName = user.user_metadata?.full_name;
+
   const fullName =
-    user.user_metadata?.full_name ||
+    profile?.full_name?.trim() ||
+    (typeof metadataName === "string" ? metadataName.trim() : "") ||
     user.email ||
     t("welcomeFallback");
 
@@ -54,7 +67,7 @@ export default async function DashboardPage() {
   if (projectIds.length > 0) {
     const { data, error } = await supabase
       .from("projects")
-      .select("id, name, description, visibility, created_at")
+      .select("id, name, description, visibility, created_at, updated_at")
       .in("id", projectIds)
       .order("created_at", { ascending: false });
 
