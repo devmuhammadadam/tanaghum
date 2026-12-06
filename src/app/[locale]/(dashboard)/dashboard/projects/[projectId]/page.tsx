@@ -289,6 +289,7 @@ export default async function ProjectDetailsPage({
     <main className="min-h-screen">
       <ProjectWorkspace
           projectId={projectId}
+          projectName={project.name}
           canManageSettings={canManageSettings}
           canLeaveProject={canLeaveProject}
           settingsContent={
