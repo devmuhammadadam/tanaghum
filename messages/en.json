@@ -165,7 +165,6 @@
       "invalidEmail": "Please enter a valid email address.",
       "tasksLoadError": "We couldn't load project tasks. Please try again later.",
       "workspaceNavigation": "Project navigation",
-      "backToDashboard": "Dashboard",
       "workspaceTasks": "Tasks",
       "workspaceMembers": "Members",
       "collapseSidebar": "Collapse sidebar",
@@ -187,7 +186,8 @@
       "lastUpdated": "Last updated: {date}",
       "projectOwner": "Project owner",
       "unknownOwner": "Unknown owner",
-      "workspaceSettings": "Project settings"
+      "workspaceSettings": "Project settings",
+      "currentProject": "Current project"
     },
     "editProject": "Edit project",
     "deleteProject": "Delete project",
