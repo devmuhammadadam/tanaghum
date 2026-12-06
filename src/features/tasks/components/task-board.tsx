@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -8,7 +8,9 @@ import {
   Circle,
   CircleDashed,
   ClipboardList,
+  Pencil,
   Plus,
+  Trash2,
   X,
 } from "lucide-react";
 
@@ -56,6 +58,12 @@ type FormState = {
   priority: TaskPriority;
 };
 
+type OptimisticTaskUpdate =
+  | { type: "status"; taskId: string; status: TaskStatus }
+  | { type: "update"; taskId: string; changes: Partial<Task> }
+  | { type: "delete"; taskId: string }
+  | { type: "create"; task: Task };
+
 const initialForm: FormState = {
   title: "",
   description: "",
@@ -93,10 +101,45 @@ export default function TaskBoard({
     initialSelectedTaskId,
   );
 
-  const selectedTask =
-    tasks.find((task) => task.id === selectedTaskId) ?? null;
   const [form, setForm] = useState<FormState>(initialForm);
   const [feedback, setFeedback] = useState<TaskActionResult | null>(null);
+  const [taskPendingDelete, setTaskPendingDelete] =
+    useState<Task | null>(null);
+
+  const [optimisticTasks, setOptimisticTasks] = useOptimistic(
+    tasks,
+    (currentTasks, update: OptimisticTaskUpdate): Task[] => {
+      switch (update.type) {
+        case "status":
+          return currentTasks.map((task) =>
+            task.id === update.taskId
+              ? { ...task, status: update.status }
+              : task,
+          );
+
+        case "update":
+          return currentTasks.map((task) =>
+            task.id === update.taskId
+              ? { ...task, ...update.changes }
+              : task,
+          );
+
+        case "delete":
+          return currentTasks.filter(
+            (task) => task.id !== update.taskId,
+          );
+
+        case "create":
+          return [update.task, ...currentTasks];
+
+        default:
+          return currentTasks;
+      }
+    },
+  );
+
+  const selectedTask =
+    optimisticTasks.find((task) => task.id === selectedTaskId) ?? null;
 
   const isManager =
     currentRole === "owner" || currentRole === "admin";
@@ -122,6 +165,12 @@ export default function TaskBoard({
     );
   }
 
+  function canEdit(task: Task) {
+    if (!currentRole) return false;
+
+    return isManager || task.created_by === currentUserId;
+  }
+
   function canDelete(task: Task) {
     if (!currentRole) return false;
 
@@ -134,10 +183,20 @@ export default function TaskBoard({
     setIsCreating(false);
   }
 
-  function runAction(action: () => Promise<TaskActionResult>) {
+  function runAction(
+    action: () => Promise<TaskActionResult>,
+    optimisticUpdate?: OptimisticTaskUpdate,
+    onFailure?: () => void,
+  ) {
+    if (isPending) return;
+
     setFeedback(null);
 
     startTransition(async () => {
+      if (optimisticUpdate) {
+        setOptimisticTasks(optimisticUpdate);
+      }
+
       try {
         const result = await action();
         setFeedback(result);
@@ -145,12 +204,15 @@ export default function TaskBoard({
         if (result.status === "success") {
           resetForm();
           router.refresh();
+        } else {
+          onFailure?.();
         }
       } catch {
         setFeedback({
           status: "error",
           message: "taskOperationFailed",
         });
+        onFailure?.();
       }
     });
   }
@@ -181,55 +243,125 @@ export default function TaskBoard({
   function submitForm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (isPending || !currentUserId) return;
+
     const payload = {
       projectId,
-      title: form.title,
-      description: form.description,
+      title: form.title.trim(),
+      description: form.description.trim(),
       assigneeId: form.assigneeId || null,
       priority: form.priority,
     };
 
-    if (editingTask) {
-      runAction(() =>
-        updateTaskAction({
-          ...payload,
-          taskId: editingTask.id,
-        }),
+    const taskToUpdate = editingTask;
+    const now = new Date().toISOString();
+
+    const assigneeMember = members.find(
+      (member) => member.user_id === payload.assigneeId,
+    );
+
+    const assignee = assigneeMember?.profile
+      ? {
+          full_name: assigneeMember.profile.full_name,
+          avatar_url: assigneeMember.profile.avatar_url,
+        }
+      : null;
+
+    if (taskToUpdate) {
+      const optimisticUpdate: OptimisticTaskUpdate = {
+        type: "update",
+        taskId: taskToUpdate.id,
+        changes: {
+          title: payload.title,
+          description: payload.description || null,
+          assignee_id: payload.assigneeId,
+          assignee,
+          priority: payload.priority,
+          updated_at: now,
+        },
+      };
+
+      setIsCreating(false);
+      setEditingTask(null);
+
+      runAction(
+        () =>
+          updateTaskAction({
+            ...payload,
+            taskId: taskToUpdate.id,
+          }),
+        optimisticUpdate,
+        () => {
+          setEditingTask(taskToUpdate);
+          setIsCreating(false);
+        },
       );
     } else {
-      runAction(() => createTaskAction(payload));
+      const creatorMember = members.find(
+        (member) => member.user_id === currentUserId,
+      );
+
+      const optimisticTask: Task = {
+        id: `optimistic-${Date.now()}`,
+        project_id: projectId,
+        title: payload.title,
+        description: payload.description || null,
+        created_by: currentUserId,
+        assignee_id: payload.assigneeId,
+        status: "todo",
+        priority: payload.priority,
+        created_at: now,
+        updated_at: now,
+        assignee,
+        creator: creatorMember?.profile
+          ? {
+              full_name: creatorMember.profile.full_name,
+              avatar_url: creatorMember.profile.avatar_url,
+            }
+          : null,
+      };
+
+      setIsCreating(false);
+      setEditingTask(null);
+
+      runAction(
+        () => createTaskAction(payload),
+        {
+          type: "create",
+          task: optimisticTask,
+        },
+        () => {
+          setEditingTask(null);
+          setIsCreating(true);
+        },
+      );
     }
   }
 
   function changeStatus(task: Task, status: TaskStatus) {
-    if (task.status === status || !canChangeStatus(task)) return;
-
-    runAction(() =>
-      updateTaskStatusAction({
-        projectId,
-        taskId: task.id,
-        status,
-      }),
-    );
-  }
-
-  function removeTask(task: Task) {
-    if (!canDelete(task)) return;
-    if (!window.confirm(t("confirmDelete", { title: task.title }))) return;
+    if (task.status === status || !canChangeStatus(task) || isPending) {
+      return;
+    }
 
     setFeedback(null);
 
     startTransition(async () => {
+      setOptimisticTasks({
+        type: "status",
+        taskId: task.id,
+        status,
+      });
+
       try {
-        const result = await deleteTaskAction({
+        const result = await updateTaskStatusAction({
           projectId,
           taskId: task.id,
+          status,
         });
 
         setFeedback(result);
 
         if (result.status === "success") {
-          setSelectedTaskId(null);
           router.refresh();
         }
       } catch {
@@ -241,7 +373,67 @@ export default function TaskBoard({
     });
   }
 
+  function removeTask(task: Task) {
+    if (!canDelete(task) || isPending) return;
+    setTaskPendingDelete(task);
+  }
+
+  function confirmDeleteTask() {
+    const task = taskPendingDelete;
+
+    if (!task || !canDelete(task) || isPending) return;
+
+    setFeedback(null);
+    setTaskPendingDelete(null);
+
+    startTransition(async () => {
+      setOptimisticTasks({
+        type: "delete",
+        taskId: task.id,
+      });
+
+      try {
+        const result = await deleteTaskAction({
+          projectId,
+          taskId: task.id,
+        });
+
+        setFeedback(result);
+
+        if (result.status === "success") {
+          setSelectedTaskId(null);
+          router.refresh();
+        } else {
+          setTaskPendingDelete(task);
+        }
+      } catch {
+        setFeedback({
+          status: "error",
+          message: "taskOperationFailed",
+        });
+        setTaskPendingDelete(task);
+      }
+    });
+  }
+
   const formVisible = isCreating || editingTask !== null;
+
+  useEffect(() => {
+    if (!formVisible && !taskPendingDelete) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !isPending) {
+        if (formVisible) resetForm();
+        setTaskPendingDelete(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [formVisible, taskPendingDelete, isPending]);
 
   return (
     <div className="space-y-5">
@@ -289,22 +481,33 @@ export default function TaskBoard({
       )}
 
       {formVisible && (
-        <form
-          onSubmit={submitForm}
-          className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
         >
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-semibold">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="task-form-title"
+            className="relative my-auto w-full max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl sm:p-8"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <form
+              onSubmit={submitForm}
+              className="space-y-5"
+            >
+          <div className="mb-6 flex items-center justify-between gap-3 pe-10">
+            <h3 id="task-form-title" className="text-xl font-bold">
               {editingTask ? t("editTask") : t("newTask")}
             </h3>
+
             <button
               type="button"
               onClick={resetForm}
               disabled={isPending}
-              className="rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--surface-secondary)]"
+              className="absolute end-5 top-5 flex size-9 items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)] disabled:opacity-50"
               aria-label={t("cancel")}
             >
-              <X size={18} />
+              <X size={20} />
             </button>
           </div>
 
@@ -421,13 +624,15 @@ export default function TaskBoard({
               {t("cancel")}
             </button>
           </div>
-        </form>
+            </form>
+          </div>
+        </div>
       )}
 
       <div className="w-full overflow-x-auto pb-3">
         <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4">
         {columns.map(({ status, icon: StatusIcon }) => {
-          const columnTasks = tasks.filter(
+          const columnTasks = optimisticTasks.filter(
             (task) => task.status === status,
           );
 
@@ -480,22 +685,76 @@ export default function TaskBoard({
                         "—"}
                     </p>
 
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="text-xs text-[var(--muted)]">
-                        {t("comments.title")} (
-                        {comments.filter(
-                          (comment) => comment.task_id === task.id,
-                        ).length}
-                        )
-                      </span>
+                    <div className="mt-3 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-[var(--muted)]">
+                          {t("comments.title")} (
+                          {comments.filter(
+                            (comment) => comment.task_id === task.id,
+                          ).length}
+                          )
+                        </span>
 
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTaskId(task.id)}
-                        className="text-xs font-semibold text-[var(--primary)] transition hover:underline"
-                      >
-                        {t("details.view")}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTaskId(task.id)}
+                          className="text-xs font-semibold text-[var(--primary)] transition hover:underline"
+                        >
+                          {t("details.view")}
+                        </button>
+                      </div>
+
+                      {currentRole && (
+                        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+                          {canChangeStatus(task) && (
+                            <label className="min-w-0 flex-1">
+                              <span className="sr-only">{t("moveTo")}</span>
+                              <select
+                                value={task.status}
+                                onChange={(event) =>
+                                  changeStatus(
+                                    task,
+                                    event.target.value as TaskStatus,
+                                  )
+                                }
+                                disabled={isPending}
+                                className="form-input w-full !py-2 text-xs"
+                              >
+                                {columns.map(({ status }) => (
+                                  <option key={status} value={status}>
+                                    {t(`statuses.${status}`)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+
+                          {canEdit(task) && (
+                            <button
+                              type="button"
+                              onClick={() => openEdit(task)}
+                              disabled={isPending}
+                              className="secondary-button !px-3 !py-2 text-xs"
+                            >
+                              <Pencil size={14} />
+                              {t("editTask")}
+                            </button>
+                          )}
+
+                          {canDelete(task) && (
+                            <button
+                              type="button"
+                              onClick={() => removeTask(task)}
+                              disabled={isPending}
+                              aria-label={t("deleteTask")}
+                              title={t("deleteTask")}
+                              className="rounded-xl border border-red-500/20 p-2 text-red-500 transition hover:bg-red-500/10 disabled:opacity-40"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -518,6 +777,75 @@ export default function TaskBoard({
         </div>
       </div>
 
+      {taskPendingDelete && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => {
+            if (!isPending) setTaskPendingDelete(null);
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-task-title"
+            aria-describedby="delete-task-description"
+            className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl sm:p-7"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start gap-4">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-red-500/10 text-red-500">
+                <Trash2 size={22} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h3
+                  id="delete-task-title"
+                  className="text-lg font-bold"
+                >
+                  {t("deleteTask")}
+                </h3>
+
+                <p
+                  id="delete-task-description"
+                  className="mt-2 break-words text-sm leading-6 text-[var(--muted)]"
+                >
+                  {t("confirmDelete", {
+                    title: taskPendingDelete.title,
+                  })}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setTaskPendingDelete(null)}
+                disabled={isPending}
+                className="secondary-button"
+              >
+                {t("cancel")}
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmDeleteTask}
+                disabled={isPending}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isPending ? (
+                  <LoadingIndicator label={tl("deleting")} size="sm" />
+                ) : (
+                  <>
+                    <Trash2 size={16} />
+                    {t("deleteTask")}
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {selectedTask && (
         <TaskDetailsDialog
           projectId={projectId}
@@ -526,6 +854,9 @@ export default function TaskBoard({
             (comment) => comment.task_id === selectedTask.id,
           )}
           currentUserId={currentUserId}
+          currentUserProfile={
+            members.find((member) => member.user_id === currentUserId)?.profile ?? null
+          }
           currentRole={currentRole}
           assigneeName={
             selectedTask.assignee_id
@@ -541,10 +872,6 @@ export default function TaskBoard({
               router.replace(pathname, { scroll: false });
             }
           }}
-          onEdit={openEdit}
-          onDelete={removeTask}
-          onChangeStatus={changeStatus}
-          isPending={isPending}
         />
       )}
 
