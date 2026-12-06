@@ -8,5 +8,6 @@ export type Project = {
   description: string | null;
   visibility: ProjectVisibility;
   created_at: string;
+  updated_at: string;
   role: ProjectRole;
 };
