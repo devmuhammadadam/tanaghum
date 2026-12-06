@@ -17,6 +17,7 @@ import { Link } from "@/i18n/navigation";
 
 type ProjectWorkspaceProps = {
   projectId: string;
+  projectName: string;
   overviewContent: ReactNode;
   tasksContent: ReactNode;
   membersContent: ReactNode;
@@ -27,6 +28,7 @@ type ProjectWorkspaceProps = {
 
 export default function ProjectWorkspace({
   projectId,
+  projectName,
   overviewContent,
   tasksContent,
   membersContent,
@@ -79,13 +81,19 @@ export default function ProjectWorkspace({
           href="/dashboard"
           aria-label={t("backToDashboard")}
           title={t("backToDashboard")}
-          className={`flex h-10 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)] ${
-            isCollapsed ? "justify-center" : "justify-start"
+          className={`flex w-full rounded-xl font-medium text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)] ${
+            isCollapsed
+              ? "h-10 items-center justify-center px-2"
+              : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
           }`}
         >
-          <LayoutDashboard size={19} className="shrink-0" />
+          <LayoutDashboard size={isCollapsed ? 17 : 19} className="shrink-0" />
           {!isCollapsed && (
-            <span className="truncate">{t("backToDashboard")}</span>
+            <span className={`min-w-0 max-w-full whitespace-normal break-words ${
+            "text-center sm:text-start"
+          }`}>
+            {t("backToDashboard")}
+          </span>
           )}
         </Link>
 
@@ -97,15 +105,23 @@ export default function ProjectWorkspace({
             onClick={() => setActiveSection("overview")}
             aria-pressed={activeSection === "overview"}
             title={t("workspaceOverview")}
-            className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium transition ${
+            className={`flex w-full rounded-xl font-medium transition ${
+                    isCollapsed
+                      ? "h-10 items-center justify-center px-2"
+                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+                  } ${
               activeSection === "overview"
                 ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
-            } ${isCollapsed ? "justify-center" : "justify-start"}`}
+            }`}
           >
-            <FolderKanban size={19} className="shrink-0" />
+            <FolderKanban size={isCollapsed ? 17 : 19} className="shrink-0" />
             {!isCollapsed && (
-              <span className="truncate">{t("workspaceOverview")}</span>
+              <span className={`min-w-0 max-w-full whitespace-normal break-words ${
+                    "text-center sm:text-start"
+                  }`}>
+                    {t("workspaceOverview")}
+                  </span>
             )}
           </button>
 
@@ -114,15 +130,23 @@ export default function ProjectWorkspace({
             onClick={() => setActiveSection("tasks")}
             aria-pressed={activeSection === "tasks"}
             title={t("workspaceTasks")}
-            className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium transition ${
+            className={`flex w-full rounded-xl font-medium transition ${
+                    isCollapsed
+                      ? "h-10 items-center justify-center px-2"
+                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+                  } ${
               activeSection === "tasks"
                 ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
-            } ${isCollapsed ? "justify-center" : "justify-start"}`}
+            }`}
           >
-            <ListTodo size={19} className="shrink-0" />
+            <ListTodo size={isCollapsed ? 17 : 19} className="shrink-0" />
             {!isCollapsed && (
-              <span className="truncate">{t("workspaceTasks")}</span>
+              <span className={`min-w-0 max-w-full whitespace-normal break-words ${
+                    "text-center sm:text-start"
+                  }`}>
+                    {t("workspaceTasks")}
+                  </span>
             )}
           </button>
 
@@ -131,15 +155,23 @@ export default function ProjectWorkspace({
             onClick={() => setActiveSection("members")}
             aria-pressed={activeSection === "members"}
             title={t("workspaceMembers")}
-            className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium transition ${
+            className={`flex w-full rounded-xl font-medium transition ${
+                    isCollapsed
+                      ? "h-10 items-center justify-center px-2"
+                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+                  } ${
               activeSection === "members"
                 ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
-            } ${isCollapsed ? "justify-center" : "justify-start"}`}
+            }`}
           >
-            <Users size={19} className="shrink-0" />
+            <Users size={isCollapsed ? 17 : 19} className="shrink-0" />
             {!isCollapsed && (
-              <span className="truncate">{t("workspaceMembers")}</span>
+              <span className={`min-w-0 max-w-full whitespace-normal break-words ${
+                    "text-center sm:text-start"
+                  }`}>
+                    {t("workspaceMembers")}
+                  </span>
             )}
           </button>
 
@@ -153,22 +185,33 @@ export default function ProjectWorkspace({
                   onClick={() => setActiveSection("settings")}
                   aria-pressed={activeSection === "settings"}
                   title={t("workspaceSettings")}
-                  className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium transition ${
+                  className={`flex w-full rounded-xl font-medium transition ${
+                    isCollapsed
+                      ? "h-10 items-center justify-center px-2"
+                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+                  } ${
                     activeSection === "settings"
                       ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                       : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
-                  } ${isCollapsed ? "justify-center" : "justify-start"}`}
+                  }`}
                 >
-                  <Settings size={19} className="shrink-0" />
+                  <Settings size={isCollapsed ? 17 : 19} className="shrink-0" />
                   {!isCollapsed && (
-                    <span className="truncate">{t("workspaceSettings")}</span>
+                    <span className={`min-w-0 max-w-full whitespace-normal break-words ${
+                    "text-center sm:text-start"
+                  }`}>
+                    {t("workspaceSettings")}
+                  </span>
                   )}
                 </button>
               )}
 
               {canLeaveProject && (
                 <div className={isCollapsed ? "flex justify-center" : ""}>
-                  <LeaveProjectDialog projectId={projectId} />
+                  <LeaveProjectDialog
+                    projectId={projectId}
+                    isCollapsed={isCollapsed}
+                  />
                 </div>
               )}
             </>
@@ -177,7 +220,22 @@ export default function ProjectWorkspace({
       </aside>
 
       <div className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
-        <div className="mx-auto w-full max-w-5xl space-y-8"></div>
+        {activeSection !== "overview" && (
+          <div className="mx-auto mb-6 flex w-full max-w-5xl items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-5">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <FolderKanban size={20} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs text-[var(--muted)]">
+                {t("currentProject")}
+              </p>
+              <p className="truncate text-sm font-bold sm:text-base">
+                {projectName}
+              </p>
+            </div>
+          </div>
+        )}
 
         <div
           hidden={activeSection !== "overview"}
