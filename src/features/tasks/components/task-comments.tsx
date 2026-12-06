@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessageSquare, Pencil, Send, Trash2, X } from "lucide-react";
@@ -20,14 +20,51 @@ type Props = {
   taskId: string;
   comments: TaskComment[];
   currentUserId: string | null;
+  currentUserProfile: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
   currentRole: ProjectRole | null;
 };
+
+type OptimisticCommentAction =
+  | { type: "create"; comment: TaskComment }
+  | { type: "update"; commentId: string; content: string }
+  | { type: "delete"; commentId: string };
+
+function optimisticCommentsReducer(
+  state: TaskComment[],
+  action: OptimisticCommentAction,
+): TaskComment[] {
+  switch (action.type) {
+    case "create":
+      return [...state, action.comment];
+
+    case "update":
+      return state.map((comment) =>
+        comment.id === action.commentId
+          ? {
+              ...comment,
+              content: action.content,
+              updated_at: new Date().toISOString(),
+            }
+          : comment,
+      );
+
+    case "delete":
+      return state.filter((comment) => comment.id !== action.commentId);
+
+    default:
+      return state;
+  }
+}
 
 export default function TaskComments({
   projectId,
   taskId,
   comments,
   currentUserId,
+  currentUserProfile,
   currentRole,
 }: Props) {
   const t = useTranslations("tasks");
@@ -40,27 +77,44 @@ export default function TaskComments({
   const [feedback, setFeedback] = useState<CommentActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const [optimisticComments, dispatchOptimistic] = useOptimistic(
+    comments,
+    optimisticCommentsReducer,
+  );
+
   const isManager = currentRole === "owner" || currentRole === "admin";
 
-  function runAction(action: () => Promise<CommentActionResult>) {
+  function runAction(
+    action: () => Promise<CommentActionResult>,
+    optimisticAction: OptimisticCommentAction,
+    onFailure?: () => void,
+  ) {
     setFeedback(null);
 
     startTransition(async () => {
+      dispatchOptimistic(optimisticAction);
+
       try {
         const result = await action();
         setFeedback(result);
 
         if (result.status === "success") {
-          setContent("");
+          if (optimisticAction.type === "create") {
+            setContent("");
+          }
+
           setEditingId(null);
           setEditingContent("");
           router.refresh();
+        } else {
+          onFailure?.();
         }
       } catch {
         setFeedback({
           status: "error",
           message: "commentOperationFailed",
         });
+        onFailure?.();
       }
     });
   }
@@ -68,39 +122,83 @@ export default function TaskComments({
   function submitComment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!content.trim()) return;
+    const trimmedContent = content.trim();
 
-    runAction(() =>
-      createCommentAction({
-        projectId,
-        taskId,
-        content,
-      }),
+    if (!trimmedContent || !currentUserId || isPending) return;
+
+    const now = new Date().toISOString();
+
+    const optimisticComment: TaskComment = {
+      id: `optimistic-${crypto.randomUUID()}`,
+      task_id: taskId,
+      user_id: currentUserId,
+      content: trimmedContent,
+      created_at: now,
+      updated_at: now,
+      author: currentUserProfile,
+    };
+
+    runAction(
+      () =>
+        createCommentAction({
+          projectId,
+          taskId,
+          content: trimmedContent,
+        }),
+      {
+        type: "create",
+        comment: optimisticComment,
+      },
     );
   }
 
   function saveEdit(comment: TaskComment) {
-    if (!editingContent.trim()) return;
+    const trimmedContent = editingContent.trim();
 
-    runAction(() =>
-      updateCommentAction({
-        projectId,
-        taskId,
+    if (!trimmedContent || isPending) return;
+
+    const previousEditingContent = editingContent;
+
+    setEditingId(null);
+    setEditingContent("");
+
+    runAction(
+      () =>
+        updateCommentAction({
+          projectId,
+          taskId,
+          commentId: comment.id,
+          content: trimmedContent,
+        }),
+      {
+        type: "update",
         commentId: comment.id,
-        content: editingContent,
-      }),
+        content: trimmedContent,
+      },
+      () => {
+        setEditingId(comment.id);
+        setEditingContent(previousEditingContent);
+      },
     );
   }
 
   function removeComment(comment: TaskComment) {
-    if (!window.confirm(t("comments.confirmDelete"))) return;
+    const isAuthor = comment.user_id === currentUserId;
+    const canDelete = Boolean(currentRole) && (isAuthor || isManager);
 
-    runAction(() =>
-      deleteCommentAction({
-        projectId,
-        taskId,
+    if (isPending || !canDelete) return;
+
+    runAction(
+      () =>
+        deleteCommentAction({
+          projectId,
+          taskId,
+          commentId: comment.id,
+        }),
+      {
+        type: "delete",
         commentId: comment.id,
-      }),
+      },
     );
   }
 
@@ -110,7 +208,7 @@ export default function TaskComments({
         <MessageSquare size={15} />
         <span>{t("comments.title")}</span>
         <span className="rounded-full bg-[var(--surface-secondary)] px-2 py-0.5">
-          {comments.length}
+          {optimisticComments.length}
         </span>
       </div>
 
@@ -129,13 +227,14 @@ export default function TaskComments({
         </p>
       )}
 
-      {comments.length > 0 ? (
+      {optimisticComments.length > 0 ? (
         <div className="mb-3 space-y-3">
-          {comments.map((comment) => {
+          {optimisticComments.map((comment) => {
             const isAuthor = comment.user_id === currentUserId;
             const canEdit = isAuthor && Boolean(currentRole);
             const canDelete = Boolean(currentRole) && (isAuthor || isManager);
             const isEditing = editingId === comment.id;
+            const isOptimistic = comment.id.startsWith("optimistic-");
 
             return (
               <article
@@ -145,7 +244,8 @@ export default function TaskComments({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold">
-                      {comment.author?.full_name || t("unknownMember")}
+                      {comment.author?.full_name ||
+                        (isOptimistic ? "..." : t("unknownMember"))}
                     </p>
                     <time
                       dateTime={comment.created_at}
@@ -171,7 +271,7 @@ export default function TaskComments({
                             setEditingId(comment.id);
                             setEditingContent(comment.content);
                           }}
-                          disabled={isPending}
+                          disabled={isPending || isOptimistic}
                           className="rounded-md p-1.5 text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--primary)]"
                           aria-label={t("comments.edit")}
                           title={t("comments.edit")}
@@ -184,7 +284,7 @@ export default function TaskComments({
                         <button
                           type="button"
                           onClick={() => removeComment(comment)}
-                          disabled={isPending}
+                          disabled={isPending || isOptimistic}
                           className="rounded-md p-1.5 text-red-500 hover:bg-red-500/10"
                           aria-label={t("comments.delete")}
                           title={t("comments.delete")}
@@ -200,7 +300,9 @@ export default function TaskComments({
                   <div className="mt-3 space-y-2">
                     <textarea
                       value={editingContent}
-                      onChange={(event) => setEditingContent(event.target.value)}
+                      onChange={(event) =>
+                        setEditingContent(event.target.value)
+                      }
                       maxLength={2000}
                       rows={3}
                       disabled={isPending}
