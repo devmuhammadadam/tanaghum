@@ -127,7 +127,7 @@
     "createdAt": "تاريخ الإنشاء: {date}",
     "details": {
       "eyebrow": "نظرة عامة على المشروع",
-      "backToDashboard": "العودة إلى لوحة التحكم",
+      "backToDashboard": "لوحة التحكم",
       "createdAt": "تاريخ الإنشاء: {date}",
       "memberCount": "{count, plural, zero {لا يوجد أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
       "yourRole": "دورك",
@@ -165,6 +165,7 @@
       "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
       "tasksLoadError": "تعذر تحميل مهام المشروع. يرجى المحاولة لاحقًا.",
       "workspaceNavigation": "التنقل داخل المشروع",
+      "backToDashboard": "لوحة التحكم",
       "workspaceTasks": "المهام",
       "workspaceMembers": "الأعضاء",
       "collapseSidebar": "طي القائمة الجانبية",
