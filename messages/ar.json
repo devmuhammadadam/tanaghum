@@ -165,7 +165,6 @@
       "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
       "tasksLoadError": "تعذر تحميل مهام المشروع. يرجى المحاولة لاحقًا.",
       "workspaceNavigation": "التنقل داخل المشروع",
-      "backToDashboard": "لوحة التحكم",
       "workspaceTasks": "المهام",
       "workspaceMembers": "الأعضاء",
       "collapseSidebar": "طي القائمة الجانبية",
@@ -187,7 +186,8 @@
       "lastUpdated": "آخر تحديث: {date}",
       "projectOwner": "مالك المشروع",
       "unknownOwner": "مالك غير معروف",
-      "workspaceSettings": "إعدادات المشروع"
+      "workspaceSettings": "إعدادات المشروع",
+      "currentProject": "المشروع الحالي"
     },
     "editProject": "تعديل المشروع",
     "deleteProject": "حذف المشروع",
