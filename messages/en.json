@@ -243,6 +243,7 @@
       "done": "Done"
     },
     "moveTo": "Move to",
+    "scrollHint": "Scroll to see more →",
     "assignedTo": "Assigned to {name}",
     "unknownMember": "Unknown member",
     "emptyColumn": "No tasks here yet.",
