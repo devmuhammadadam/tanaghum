@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { CalendarDays, Pencil, Trash2, X } from "lucide-react";
+import { CalendarDays, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import type { Task, TaskStatus } from "../schemas";
+import type { Task } from "../schemas";
 import type { TaskComment } from "../comment-types";
 import type { ProjectRole } from "@/features/projects/schemas";
 import TaskComments from "./task-comments";
@@ -14,47 +14,27 @@ type Props = {
   task: Task;
   comments: TaskComment[];
   currentUserId: string | null;
+  currentUserProfile: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
   currentRole: ProjectRole | null;
   assigneeName: string;
   onClose: () => void;
-  onEdit: (task: Task) => void;
-  onDelete: (task: Task) => void;
-  onChangeStatus: (task: Task, status: TaskStatus) => void;
-  isPending: boolean;
 };
-
-const statuses: TaskStatus[] = ["todo", "in_progress", "done"];
 
 export default function TaskDetailsDialog({
   projectId,
   task,
   comments,
   currentUserId,
+  currentUserProfile,
   currentRole,
   assigneeName,
   onClose,
-  onEdit,
-  onDelete,
-  onChangeStatus,
-  isPending,
 }: Props) {
   const t = useTranslations("tasks");
   const locale = useLocale();
-
-  const isManager =
-    currentRole === "owner" || currentRole === "admin";
-
-  const canEdit =
-    Boolean(currentRole) &&
-    (isManager || task.created_by === currentUserId);
-
-  const canChangeStatus =
-    Boolean(currentRole) &&
-    (
-      isManager ||
-      task.created_by === currentUserId ||
-      task.assignee_id === currentUserId
-    );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -162,62 +142,12 @@ export default function TaskDetailsDialog({
             </div>
           </div>
 
-          {canChangeStatus && (
-            <div>
-              <label
-                htmlFor="task-details-status"
-                className="mb-2 block text-sm font-semibold"
-              >
-                {t("moveTo")}
-              </label>
-
-              <select
-                id="task-details-status"
-                value={task.status}
-                onChange={(event) =>
-                  onChangeStatus(task, event.target.value as TaskStatus)
-                }
-                disabled={isPending}
-                className="form-input w-full"
-              >
-                {statuses.map((status) => (
-                  <option key={status} value={status}>
-                    {t(`statuses.${status}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {canEdit && (
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => onEdit(task)}
-                disabled={isPending}
-                className="secondary-button"
-              >
-                <Pencil size={15} />
-                {t("editTask")}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onDelete(task)}
-                disabled={isPending}
-                className="rounded-xl border border-red-500/20 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-40"
-              >
-                <Trash2 size={15} />
-                {t("deleteTask")}
-              </button>
-            </div>
-          )}
-
           <TaskComments
             projectId={projectId}
             taskId={task.id}
             comments={comments}
             currentUserId={currentUserId}
+            currentUserProfile={currentUserProfile}
             currentRole={currentRole}
           />
         </div>
