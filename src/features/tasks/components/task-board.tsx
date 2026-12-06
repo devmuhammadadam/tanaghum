@@ -659,7 +659,7 @@ export default function TaskBoard({
                     className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="min-w-0 break-words text-sm font-semibold leading-6">
+                      <h4 className="min-w-0 [overflow-wrap:anywhere] text-sm font-semibold leading-6">
                         {task.title}
                       </h4>
 
@@ -708,8 +708,8 @@ export default function TaskBoard({
                         <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-3">
                           {canChangeStatus(task) && (
                             <label className="block w-full min-w-0">
-                              <span className="sr-only">{t("moveTo")}</span>
                               <select
+                                aria-label={t("moveTo")}
                                 value={task.status}
                                 onChange={(event) =>
                                   changeStatus(
