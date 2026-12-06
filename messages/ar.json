@@ -243,6 +243,7 @@
       "done": "مكتملة"
     },
     "moveTo": "نقل إلى",
+    "scrollHint": "مرّر لإظهار المزيد ←",
     "assignedTo": "المسؤول: {name}",
     "unknownMember": "عضو غير معروف",
     "emptyColumn": "لا توجد مهام هنا حتى الآن.",
