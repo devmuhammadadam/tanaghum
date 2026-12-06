@@ -10,8 +10,10 @@ import { leaveProjectAction } from "../actions";
 
 export default function LeaveProjectDialog({
   projectId,
+  isCollapsed,
 }: {
   projectId: string;
+  isCollapsed: boolean;
 }) {
   const t = useTranslations("projects");
   const router = useRouter();
@@ -48,12 +50,20 @@ export default function LeaveProjectDialog({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-50"
+        className={`flex w-full rounded-xl font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-50 ${
+          isCollapsed
+            ? "h-10 items-center justify-center px-2"
+            : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+        }`}
         aria-label={t("leaveProject")}
         title={t("leaveProject")}
       >
-        <LogOut size={19} className="shrink-0" />
-        <span className="truncate">{t("leaveProject")}</span>
+        <LogOut size={isCollapsed ? 17 : 19} className="shrink-0" />
+        {!isCollapsed && (
+          <span className="min-w-0 max-w-full whitespace-normal break-words text-center sm:text-start">
+            {t("leaveProject")}
+          </span>
+        )}
       </button>
 
       {isOpen && (
