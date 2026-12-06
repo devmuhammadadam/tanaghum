@@ -7,14 +7,12 @@ import {
   ChevronDown,
   LayoutGrid,
   LogOut,
-  Menu,
   Settings,
   UserRound,
-  X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { AppearanceControls } from "@/components/appearance-controls";
 import { signOutAction } from "@/lib/auth/actions";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
@@ -34,6 +32,10 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
   const dashboard = useTranslations("dashboard");
   const appearance = useTranslations("appearance");
   const profile = useTranslations("profile");
+
+  const pathname = usePathname();
+  const isDashboardRoute =
+    pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
@@ -156,7 +158,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
 
         {/* Desktop navigation: Dashboard only */}
         <div className="hidden items-center gap-7 md:flex">
-          {currentUser && (
+          {currentUser && !isDashboardRoute && (
             <Link
               href="/dashboard"
               className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
@@ -255,14 +257,17 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
               onClick={() => setIsMenuOpen((open) => !open)}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation"
-              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              className={controlClass}
+              aria-haspopup="true"
+              aria-label={
+                isMenuOpen
+                  ? "Close menu"
+                  : currentUser
+                    ? displayName
+                    : t("login")
+              }
+              className="flex size-11 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              {isMenuOpen ? (
-                <X size={21} aria-hidden="true" />
-              ) : (
-                <Menu size={21} aria-hidden="true" />
-              )}
+              {avatar}
             </button>
 
             {/* Mobile navigation */}
@@ -340,20 +345,24 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                         </div>
                       )}
 
-                      <div className="my-1 h-px bg-border" />
+                      {!isDashboardRoute && (
+                        <>
+                          <div className="my-1 h-px bg-border" />
 
-                      <Link
-                        href="/dashboard"
-                        onClick={closeMenu}
-                        className={mobileLinkClass}
-                      >
-                        <LayoutGrid
-                          size={19}
-                          className="shrink-0 text-primary"
-                          aria-hidden="true"
-                        />
-                        <span>{t("openDashboard")}</span>
-                      </Link>
+                          <Link
+                            href="/dashboard"
+                            onClick={closeMenu}
+                            className={mobileLinkClass}
+                          >
+                            <LayoutGrid
+                              size={19}
+                              className="shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                            <span>{t("openDashboard")}</span>
+                          </Link>
+                        </>
+                      )}
                     </>
                   ) : (
                     <>
