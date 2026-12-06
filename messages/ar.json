@@ -125,6 +125,7 @@
     "emptyDescription": "أنشئ مشروعك الأول لتبدأ تنظيم أعمالك والتعاون مع فريقك.",
     "noDescription": "لا يوجد وصف لهذا المشروع.",
     "createdAt": "تاريخ الإنشاء: {date}",
+    "updatedAt": "آخر تعديل: {date}",
     "details": {
       "eyebrow": "نظرة عامة على المشروع",
       "backToDashboard": "لوحة التحكم",
@@ -223,7 +224,7 @@
     "description": "أنشئ مهام المشروع ووزّعها وتابع تقدمها.",
     "createTask": "مهمة جديدة",
     "newTask": "إنشاء مهمة",
-    "editTask": "تعديل المهمة",
+    "editTask": "تعديل",
     "taskTitle": "عنوان المهمة",
     "titlePlaceholder": "ما الذي يجب إنجازه؟",
     "taskDescription": "الوصف",

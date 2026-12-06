@@ -125,6 +125,7 @@
     "emptyDescription": "Create your first project to start organizing your work and collaborating with your team.",
     "noDescription": "No description provided.",
     "createdAt": "Created {date}",
+    "updatedAt": "Last updated: {date}",
     "details": {
       "eyebrow": "PROJECT OVERVIEW",
       "backToDashboard": "Dashboard",
@@ -223,7 +224,7 @@
     "description": "Create, assign, and track project tasks.",
     "createTask": "New task",
     "newTask": "Create a task",
-    "editTask": "Edit task",
+    "editTask": "Edit",
     "taskTitle": "Task title",
     "titlePlaceholder": "What needs to be done?",
     "taskDescription": "Description",
