@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
   Circle,
   CircleDashed,
@@ -91,6 +93,69 @@ export default function TaskBoard({
 }: Props) {
   const t = useTranslations("tasks");
   const tl = useTranslations("loading");
+  const locale = useLocale();
+  const isRTL = locale === "ar";
+
+  const boardScrollerRef = useRef<HTMLDivElement>(null);
+  const [scrollIndicators, setScrollIndicators] = useState({
+    start: false,
+    end: false,
+  });
+  const [showScrollHint, setShowScrollHint] = useState(false);
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      setShowScrollHint(
+        localStorage.getItem("tanaghum-kanban-scroll-hint-seen") !== "true",
+      );
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
+  useEffect(() => {
+    const scroller = boardScrollerRef.current;
+    if (!scroller) return;
+
+    const updateIndicators = () => {
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      const logicalScroll = isRTL
+        ? -scroller.scrollLeft
+        : scroller.scrollLeft;
+
+      setScrollIndicators({
+        start: logicalScroll > 1,
+        end: logicalScroll < maxScroll - 1,
+      });
+    };
+
+    updateIndicators();
+
+    const handleScroll = () => {
+      updateIndicators();
+
+      if (Math.abs(scroller.scrollLeft) > 1) {
+        setShowScrollHint(false);
+        localStorage.setItem("tanaghum-kanban-scroll-hint-seen", "true");
+      }
+    };
+
+    scroller.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    const resizeObserver = new ResizeObserver(updateIndicators);
+    resizeObserver.observe(scroller);
+
+    if (scroller.firstElementChild) {
+      resizeObserver.observe(scroller.firstElementChild);
+    }
+
+    return () => {
+      scroller.removeEventListener("scroll", handleScroll);
+      resizeObserver.disconnect();
+    };
+  }, [isRTL]);
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -629,8 +694,12 @@ export default function TaskBoard({
         </div>
       )}
 
-      <div className="w-full overflow-x-auto pb-3">
-        <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4">
+      <div className="relative w-full min-w-0">
+        <div
+          ref={boardScrollerRef}
+          className="w-full overflow-x-auto pb-3"
+        >
+          <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4">
         {columns.map(({ status, icon: StatusIcon }) => {
           const columnTasks = optimisticTasks.filter(
             (task) => task.status === status,
@@ -776,7 +845,43 @@ export default function TaskBoard({
             </section>
           );
         })}
+          </div>
         </div>
+
+        {scrollIndicators.start && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 start-0 z-10 flex w-10 items-center justify-center ${
+              isRTL
+                ? "bg-gradient-to-l from-[var(--background)] to-transparent"
+                : "bg-gradient-to-r from-[var(--background)] to-transparent"
+            }`}
+          />
+        )}
+
+        {scrollIndicators.end && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 end-0 z-10 w-10 ${
+              isRTL
+                ? "bg-gradient-to-r from-[var(--background)] to-transparent"
+                : "bg-gradient-to-l from-[var(--background)] to-transparent"
+            }`}
+          />
+        )}
+
+        {showScrollHint && scrollIndicators.end && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute end-0 top-0 z-20 flex h-10 w-10 items-start justify-center pt-2"
+          >
+            {isRTL ? (
+              <ArrowLeft size={18} className="text-[var(--muted)]" />
+            ) : (
+              <ArrowRight size={18} className="text-[var(--muted)]" />
+            )}
+          </div>
+        )}
       </div>
 
       {taskPendingDelete && (
