@@ -67,12 +67,12 @@ export default function ProjectList({ projects }: ProjectListProps) {
 
             <div className="mt-5 flex items-center justify-between gap-3">
               <p className="text-xs text-[var(--muted)]">
-                {t("createdAt", {
+                {t("updatedAt", {
                   date: new Intl.DateTimeFormat(undefined, {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
-                  }).format(new Date(project.created_at)),
+                  }).format(new Date(project.updated_at)),
                 })}
               </p>
 
