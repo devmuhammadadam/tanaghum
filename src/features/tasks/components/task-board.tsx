@@ -4,8 +4,6 @@ import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } fr
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   Circle,
   CircleDashed,
@@ -97,25 +95,18 @@ export default function TaskBoard({
   const isRTL = locale === "ar";
 
   const boardScrollerRef = useRef<HTMLDivElement>(null);
+  const boardScrollbarRef = useRef<HTMLDivElement>(null);
+  const [scrollContentWidth, setScrollContentWidth] = useState(0);
   const [scrollIndicators, setScrollIndicators] = useState({
     start: false,
     end: false,
   });
-  const [showScrollHint, setShowScrollHint] = useState(false);
-
-  useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      setShowScrollHint(
-        localStorage.getItem("tanaghum-kanban-scroll-hint-seen") !== "true",
-      );
-    });
-
-    return () => cancelAnimationFrame(frameId);
-  }, []);
 
   useEffect(() => {
     const scroller = boardScrollerRef.current;
-    if (!scroller) return;
+    const topScrollbar = boardScrollbarRef.current;
+
+    if (!scroller || !topScrollbar) return;
 
     const updateIndicators = () => {
       const maxScroll = scroller.scrollWidth - scroller.clientWidth;
@@ -123,24 +114,44 @@ export default function TaskBoard({
         ? -scroller.scrollLeft
         : scroller.scrollLeft;
 
+      setScrollContentWidth((current) =>
+        current === scroller.scrollWidth ? current : scroller.scrollWidth,
+      );
+
       setScrollIndicators({
         start: logicalScroll > 1,
         end: logicalScroll < maxScroll - 1,
       });
+
+      if (topScrollbar.scrollLeft !== scroller.scrollLeft) {
+        topScrollbar.scrollLeft = scroller.scrollLeft;
+      }
     };
 
     updateIndicators();
 
-    const handleScroll = () => {
+    const handleBoardScroll = () => {
       updateIndicators();
 
+      if (topScrollbar.scrollLeft !== scroller.scrollLeft) {
+        topScrollbar.scrollLeft = scroller.scrollLeft;
+      }
+
       if (Math.abs(scroller.scrollLeft) > 1) {
-        setShowScrollHint(false);
-        localStorage.setItem("tanaghum-kanban-scroll-hint-seen", "true");
       }
     };
 
-    scroller.addEventListener("scroll", handleScroll, {
+    const handleTopScrollbarScroll = () => {
+      if (scroller.scrollLeft !== topScrollbar.scrollLeft) {
+        scroller.scrollLeft = topScrollbar.scrollLeft;
+      }
+    };
+
+    scroller.addEventListener("scroll", handleBoardScroll, {
+      passive: true,
+    });
+
+    topScrollbar.addEventListener("scroll", handleTopScrollbarScroll, {
       passive: true,
     });
 
@@ -152,7 +163,8 @@ export default function TaskBoard({
     }
 
     return () => {
-      scroller.removeEventListener("scroll", handleScroll);
+      scroller.removeEventListener("scroll", handleBoardScroll);
+      topScrollbar.removeEventListener("scroll", handleTopScrollbarScroll);
       resizeObserver.disconnect();
     };
   }, [isRTL]);
@@ -695,9 +707,31 @@ export default function TaskBoard({
       )}
 
       <div className="relative w-full min-w-0">
+        {(scrollIndicators.start || scrollIndicators.end) && (
+          <p className="mb-2 text-center text-xs font-medium text-[var(--muted)]">
+            {t("scrollHint")}
+          </p>
+        )}
+
+        <div
+          ref={boardScrollbarRef}
+          aria-label={isRTL ? "شريط تمرير لوحة المهام" : "Task board scrollbar"}
+          aria-hidden={!scrollIndicators.start && !scrollIndicators.end}
+          className={`mb-3 h-3 w-full overflow-x-auto overflow-y-hidden rounded-full [scrollbar-color:var(--primary)_var(--surface-secondary)] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--primary)] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[var(--surface-secondary)] ${
+            scrollIndicators.start || scrollIndicators.end
+              ? "opacity-100"
+              : "pointer-events-none h-0 overflow-hidden opacity-0"
+          }`}
+        >
+          <div
+            aria-hidden="true"
+            style={{ width: `${scrollContentWidth}px`, height: "1px" }}
+          />
+        </div>
+
         <div
           ref={boardScrollerRef}
-          className="w-full overflow-x-auto pb-3"
+          className="w-full overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4">
         {columns.map(({ status, icon: StatusIcon }) => {
@@ -870,18 +904,6 @@ export default function TaskBoard({
           />
         )}
 
-        {showScrollHint && scrollIndicators.end && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute end-0 top-0 z-20 flex h-10 w-10 items-start justify-center pt-2"
-          >
-            {isRTL ? (
-              <ArrowLeft size={18} className="text-[var(--muted)]" />
-            ) : (
-              <ArrowRight size={18} className="text-[var(--muted)]" />
-            )}
-          </div>
-        )}
       </div>
 
       {taskPendingDelete && (
