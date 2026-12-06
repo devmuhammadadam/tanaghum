@@ -95,8 +95,6 @@ export default function TaskBoard({
   const isRTL = locale === "ar";
 
   const boardScrollerRef = useRef<HTMLDivElement>(null);
-  const boardScrollbarRef = useRef<HTMLDivElement>(null);
-  const [scrollContentWidth, setScrollContentWidth] = useState(0);
   const [scrollIndicators, setScrollIndicators] = useState({
     start: false,
     end: false,
@@ -104,9 +102,7 @@ export default function TaskBoard({
 
   useEffect(() => {
     const scroller = boardScrollerRef.current;
-    const topScrollbar = boardScrollbarRef.current;
-
-    if (!scroller || !topScrollbar) return;
+    if (!scroller) return;
 
     const updateIndicators = () => {
       const maxScroll = scroller.scrollWidth - scroller.clientWidth;
@@ -114,44 +110,20 @@ export default function TaskBoard({
         ? -scroller.scrollLeft
         : scroller.scrollLeft;
 
-      setScrollContentWidth((current) =>
-        current === scroller.scrollWidth ? current : scroller.scrollWidth,
-      );
+      const start = logicalScroll > 1;
+      const end = logicalScroll < maxScroll - 1;
 
-      setScrollIndicators({
-        start: logicalScroll > 1,
-        end: logicalScroll < maxScroll - 1,
+      setScrollIndicators((current) => {
+        if (current.start === start && current.end === end) {
+          return current;
+        }
+        return { start, end };
       });
-
-      if (topScrollbar.scrollLeft !== scroller.scrollLeft) {
-        topScrollbar.scrollLeft = scroller.scrollLeft;
-      }
     };
 
     updateIndicators();
 
-    const handleBoardScroll = () => {
-      updateIndicators();
-
-      if (topScrollbar.scrollLeft !== scroller.scrollLeft) {
-        topScrollbar.scrollLeft = scroller.scrollLeft;
-      }
-
-      if (Math.abs(scroller.scrollLeft) > 1) {
-      }
-    };
-
-    const handleTopScrollbarScroll = () => {
-      if (scroller.scrollLeft !== topScrollbar.scrollLeft) {
-        scroller.scrollLeft = topScrollbar.scrollLeft;
-      }
-    };
-
-    scroller.addEventListener("scroll", handleBoardScroll, {
-      passive: true,
-    });
-
-    topScrollbar.addEventListener("scroll", handleTopScrollbarScroll, {
+    scroller.addEventListener("scroll", updateIndicators, {
       passive: true,
     });
 
@@ -163,8 +135,7 @@ export default function TaskBoard({
     }
 
     return () => {
-      scroller.removeEventListener("scroll", handleBoardScroll);
-      topScrollbar.removeEventListener("scroll", handleTopScrollbarScroll);
+      scroller.removeEventListener("scroll", updateIndicators);
       resizeObserver.disconnect();
     };
   }, [isRTL]);
@@ -714,26 +685,10 @@ export default function TaskBoard({
         )}
 
         <div
-          ref={boardScrollbarRef}
-          aria-label={isRTL ? "شريط تمرير لوحة المهام" : "Task board scrollbar"}
-          aria-hidden={!scrollIndicators.start && !scrollIndicators.end}
-          className={`mb-3 h-3 w-full overflow-x-auto overflow-y-hidden rounded-full [scrollbar-color:var(--primary)_var(--surface-secondary)] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--primary)] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[var(--surface-secondary)] ${
-            scrollIndicators.start || scrollIndicators.end
-              ? "opacity-100"
-              : "pointer-events-none h-0 overflow-hidden opacity-0"
-          }`}
-        >
-          <div
-            aria-hidden="true"
-            style={{ width: `${scrollContentWidth}px`, height: "1px" }}
-          />
-        </div>
-
-        <div
           ref={boardScrollerRef}
-          className="w-full overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="w-full overflow-x-auto overflow-y-hidden pb-3 [transform:scaleY(-1)] [scrollbar-color:var(--primary)_var(--surface-secondary)] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-[var(--surface-secondary)] [&::-webkit-scrollbar-thumb]:bg-[var(--primary)] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[var(--surface-secondary)] [&::-webkit-scrollbar-thumb:hover]:bg-[var(--primary-hover)]"
         >
-          <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4">
+          <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4 [transform:scaleY(-1)]">
         {columns.map(({ status, icon: StatusIcon }) => {
           const columnTasks = optimisticTasks.filter(
             (task) => task.status === status,
