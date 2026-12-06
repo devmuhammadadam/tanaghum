@@ -705,9 +705,9 @@ export default function TaskBoard({
                       </div>
 
                       {currentRole && (
-                        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+                        <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-3">
                           {canChangeStatus(task) && (
-                            <label className="min-w-0 flex-1">
+                            <label className="block w-full min-w-0">
                               <span className="sr-only">{t("moveTo")}</span>
                               <select
                                 value={task.status}
@@ -718,7 +718,7 @@ export default function TaskBoard({
                                   )
                                 }
                                 disabled={isPending}
-                                className="form-input w-full !py-2 text-xs"
+                                className="form-input block w-full min-w-0 !py-2 text-xs"
                               >
                                 {columns.map(({ status }) => (
                                   <option key={status} value={status}>
@@ -729,30 +729,32 @@ export default function TaskBoard({
                             </label>
                           )}
 
-                          {canEdit(task) && (
-                            <button
-                              type="button"
-                              onClick={() => openEdit(task)}
-                              disabled={isPending}
-                              className="secondary-button !px-3 !py-2 text-xs"
-                            >
-                              <Pencil size={14} />
-                              {t("editTask")}
-                            </button>
-                          )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {canEdit(task) && (
+                              <button
+                                type="button"
+                                onClick={() => openEdit(task)}
+                                disabled={isPending}
+                                className="secondary-button !px-3 !py-2 text-xs"
+                              >
+                                <Pencil size={14} />
+                                {t("editTask")}
+                              </button>
+                            )}
 
-                          {canDelete(task) && (
-                            <button
-                              type="button"
-                              onClick={() => removeTask(task)}
-                              disabled={isPending}
-                              aria-label={t("deleteTask")}
-                              title={t("deleteTask")}
-                              className="rounded-xl border border-red-500/20 p-2 text-red-500 transition hover:bg-red-500/10 disabled:opacity-40"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          )}
+                            {canDelete(task) && (
+                              <button
+                                type="button"
+                                onClick={() => removeTask(task)}
+                                disabled={isPending}
+                                aria-label={t("deleteTask")}
+                                title={t("deleteTask")}
+                                className="rounded-xl border border-red-500/20 p-2 text-red-500 transition hover:bg-red-500/10 disabled:opacity-40"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
