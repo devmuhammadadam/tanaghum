@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   FolderKanban,
+  LayoutDashboard,
   ListTodo,
   LogOut,
   PanelLeftClose,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import LeaveProjectDialog from "./leave-project-dialog";
+import { Link } from "@/i18n/navigation";
 
 type ProjectWorkspaceProps = {
   projectId: string;
@@ -36,7 +38,7 @@ export default function ProjectWorkspace({
 
   const [activeSection, setActiveSection] = useState<
     "overview" | "tasks" | "members" | "settings"
-  >("overview");
+  >("tasks");
 
   const isMobile = useSyncExternalStore(
     (callback) => {
@@ -72,6 +74,20 @@ export default function ProjectWorkspace({
             <PanelLeftClose size={19} />
           )}
         </button>
+
+        <Link
+          href="/dashboard"
+          aria-label={t("backToDashboard")}
+          title={t("backToDashboard")}
+          className={`flex h-10 w-full items-center gap-3 rounded-xl px-2 text-sm font-medium text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)] ${
+            isCollapsed ? "justify-center" : "justify-start"
+          }`}
+        >
+          <LayoutDashboard size={19} className="shrink-0" />
+          {!isCollapsed && (
+            <span className="truncate">{t("backToDashboard")}</span>
+          )}
+        </Link>
 
         <div className="h-px bg-[var(--border)]" />
 
