@@ -1,6 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Plus, X } from "lucide-react";
@@ -23,18 +29,25 @@ export default function CreateProjectForm() {
   const [isOpen, setIsOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [state, formAction, isPending] = useActionState(
-    createProjectAction,
-    initialState
-  );
+  const [state, setState] = useState<ProjectActionState>(initialState);
+  const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (state.status !== "success") return;
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    formRef.current?.reset();
-    setIsOpen(false);
-    router.refresh();
-  }, [state, router]);
+    const formData = new FormData(event.currentTarget);
+
+    startTransition(async () => {
+      const result = await createProjectAction(state, formData);
+      setState(result);
+
+      if (result.status !== "success") return;
+
+      formRef.current?.reset();
+      setIsOpen(false);
+      router.refresh();
+    });
+  }
 
   useEffect(() => {
     if (!isOpen || isPending) return;
@@ -61,7 +74,10 @@ export default function CreateProjectForm() {
     <>
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setState(initialState);
+          setIsOpen(true);
+        }}
         className="primary-button"
       >
         <Plus size={18} />
@@ -114,7 +130,7 @@ export default function CreateProjectForm() {
 
             <form
               ref={formRef}
-              action={formAction}
+              onSubmit={handleSubmit}
               className="space-y-5"
             >
               <div>

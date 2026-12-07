@@ -1,6 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Pencil, X } from "lucide-react";
@@ -25,21 +30,26 @@ export default function EditProjectDialog({
   const t = useTranslations("projects");
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [state, setState] = useState<ProjectActionState>(initialState);
+  const [isPending, startTransition] = useTransition();
 
   const updateAction = updateProjectAction.bind(null, project.id);
 
-  const [state, formAction, isPending] = useActionState(
-    updateAction,
-    initialState
-  );
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-  useEffect(() => {
-    if (state.status !== "success") return;
+    const formData = new FormData(event.currentTarget);
 
-    setIsOpen(false);
-    router.refresh();
-  }, [state, router]);
+    startTransition(async () => {
+      const result = await updateAction(state, formData);
+      setState(result);
+
+      if (result.status !== "success") return;
+
+      setIsOpen(false);
+      router.refresh();
+    });
+  }
 
   useEffect(() => {
     if (!isOpen || isPending) return;
@@ -60,7 +70,10 @@ export default function EditProjectDialog({
     <>
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setState(initialState);
+          setIsOpen(true);
+        }}
         className="flex size-9 items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)]"
         aria-label={t("editProject")}
         title={t("editProject")}
@@ -105,7 +118,7 @@ export default function EditProjectDialog({
               </div>
             </div>
 
-            <form ref={formRef} action={formAction} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label htmlFor={`edit-name-${project.id}`} className="form-label">
                   {t("nameLabel")}
