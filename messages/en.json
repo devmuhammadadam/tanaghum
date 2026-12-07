@@ -194,7 +194,10 @@
       "projectOwner": "Project owner",
       "unknownOwner": "Unknown owner",
       "workspaceSettings": "Project settings",
-      "currentProject": "Current project"
+      "currentProject": "Current project",
+      "confirmRemoveMemberTitle": "Remove this member?",
+      "cancelRemoveMember": "Cancel",
+      "confirmRemoveMemberButton": "Remove member"
     },
     "editProject": "Edit project",
     "deleteProject": "Delete project",

@@ -58,6 +58,8 @@ export default function ProjectMembersManager({
   const [feedback, setFeedback] = useState<MemberActionResult | null>(null);
   const [ownershipTransferTarget, setOwnershipTransferTarget] =
     useState<Member | null>(null);
+  const [memberRemovalTarget, setMemberRemovalTarget] =
+    useState<Member | null>(null);
 
   const canManage = currentRole === "owner" || currentRole === "admin";
   const isOwner = currentRole === "owner";
@@ -121,11 +123,29 @@ export default function ProjectMembersManager({
   }
 
   function removeMember(member: Member) {
-    const name = member.profile?.full_name || t("unknownMember");
+    setMemberRemovalTarget(member);
+  }
 
-    if (!window.confirm(t("confirmRemove", { name }))) return;
+  function confirmMemberRemoval() {
+    if (!memberRemovalTarget || isPending) return;
 
-    runAction(() => removeProjectMemberAction(projectId, member.user_id));
+    const target = memberRemovalTarget;
+
+    setFeedback(null);
+
+    startTransition(async () => {
+      const result = await removeProjectMemberAction(
+        projectId,
+        target.user_id,
+      );
+
+      setFeedback(result);
+
+      if (result.status === "success") {
+        setMemberRemovalTarget(null);
+        router.refresh();
+      }
+    });
   }
 
   function changeRole(member: Member, role: ProjectRole) {
@@ -360,6 +380,72 @@ export default function ProjectMembersManager({
           })}
         </ul>
       </div>
+
+      {memberRemovalTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !isPending) {
+              setMemberRemovalTarget(null);
+            }
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="member-removal-title"
+            aria-describedby="member-removal-description"
+            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl"
+          >
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
+              <Trash2 size={24} />
+            </div>
+
+            <h2
+              id="member-removal-title"
+              className="text-lg font-bold"
+            >
+              {t("confirmRemoveMemberTitle")}
+            </h2>
+
+            <p
+              id="member-removal-description"
+              className="mt-3 text-sm leading-7 text-[var(--muted)]"
+            >
+              {t("confirmRemove", {
+                name:
+                  memberRemovalTarget.profile?.full_name ||
+                  t("unknownMember"),
+              })}
+            </p>
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setMemberRemovalTarget(null)}
+                disabled={isPending}
+                className="secondary-button justify-center"
+              >
+                {t("cancelRemoveMember")}
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmMemberRemoval}
+                disabled={isPending}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isPending ? (
+                  <LoadingIndicator label={tl("updating")} size="sm" />
+                ) : (
+                  t("confirmRemoveMemberButton")
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {ownershipTransferTarget && (
         <div

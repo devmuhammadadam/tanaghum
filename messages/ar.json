@@ -194,7 +194,10 @@
       "projectOwner": "مالك المشروع",
       "unknownOwner": "مالك غير معروف",
       "workspaceSettings": "إعدادات المشروع",
-      "currentProject": "المشروع الحالي"
+      "currentProject": "المشروع الحالي",
+      "confirmRemoveMemberTitle": "تأكيد إزالة العضو",
+      "cancelRemoveMember": "إلغاء",
+      "confirmRemoveMemberButton": "إزالة العضو"
     },
     "editProject": "تعديل المشروع",
     "deleteProject": "حذف المشروع",
