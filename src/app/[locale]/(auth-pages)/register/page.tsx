@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft, ArrowRight, Layers3 } from "lucide-react";
+import { Layers3 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +29,6 @@ export default async function RegisterPage() {
     redirect(`/${locale}/dashboard`);
   }
 
-  const BackIcon = locale === "ar" ? ArrowRight : ArrowLeft;
 
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-16">

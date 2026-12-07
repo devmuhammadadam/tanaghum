@@ -5,7 +5,6 @@ import {
   FolderKanban,
   LayoutDashboard,
   ListTodo,
-  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
