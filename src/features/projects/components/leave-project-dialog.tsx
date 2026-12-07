@@ -11,9 +11,11 @@ import { leaveProjectAction } from "../actions";
 export default function LeaveProjectDialog({
   projectId,
   isCollapsed,
+  isOwner,
 }: {
   projectId: string;
   isCollapsed: boolean;
+  isOwner: boolean;
 }) {
   const t = useTranslations("projects");
   const router = useRouter();
@@ -23,6 +25,8 @@ export default function LeaveProjectDialog({
   const [isPending, startTransition] = useTransition();
 
   function handleLeave() {
+    if (isOwner) return;
+
     setError("");
 
     startTransition(async () => {
@@ -97,16 +101,22 @@ export default function LeaveProjectDialog({
               id="leave-project-title"
               className="mt-5 text-xl font-bold"
             >
-              {t("leaveTitle")}
+              {isOwner
+                ? t("ownerCannotLeaveTitle")
+                : t("leaveTitle")}
             </h2>
 
             <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
-              {t("leaveDescription")}
+              {isOwner
+                ? t("ownerCannotLeaveDescription")
+                : t("leaveDescription")}
             </p>
 
-            <p className="mt-2 text-sm font-medium leading-7 text-red-500">
-              {t("leaveWarning")}
-            </p>
+            {!isOwner && (
+              <p className="mt-2 text-sm font-medium leading-7 text-red-500">
+                {t("leaveWarning")}
+              </p>
+            )}
 
             {error && (
               <p
@@ -118,21 +128,23 @@ export default function LeaveProjectDialog({
             )}
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleLeave}
-                disabled={isPending}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isPending ? (
-                  <LoadingIndicator label={t("leaving")} size="sm" />
-                ) : (
-                  <>
-                    <LogOut size={16} />
-                    {t("confirmLeaveButton")}
-                  </>
-                )}
-              </button>
+              {!isOwner && (
+                <button
+                  type="button"
+                  onClick={handleLeave}
+                  disabled={isPending}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isPending ? (
+                    <LoadingIndicator label={t("leaving")} size="sm" />
+                  ) : (
+                    <>
+                      <LogOut size={16} />
+                      {t("confirmLeaveButton")}
+                    </>
+                  )}
+                </button>
+              )}
 
               <button
                 type="button"

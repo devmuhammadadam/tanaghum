@@ -108,8 +108,7 @@ export default async function ProjectDetailsPage({
       : currentMembership?.role ?? null;
 
   const canManageSettings = settingsRole === "owner";
-  const canLeaveProject =
-    settingsRole === "admin" || settingsRole === "member";
+  const canLeaveProject = settingsRole !== null;
 
   const settingsProject = canManageSettings
     ? { ...project, role: settingsRole }

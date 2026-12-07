@@ -89,11 +89,11 @@ export default function ProjectWorkspace({
         >
           <LayoutDashboard size={isCollapsed ? 17 : 19} className="shrink-0" />
           {!isCollapsed && (
-            <span className={`min-w-0 max-w-full whitespace-normal break-words ${
-            "text-center sm:text-start"
-          }`}>
-            {t("backToDashboard")}
-          </span>
+            <span
+              className={`min-w-0 max-w-full whitespace-normal break-words ${"text-center sm:text-start"}`}
+            >
+              {t("backToDashboard")}
+            </span>
           )}
         </Link>
 
@@ -106,10 +106,10 @@ export default function ProjectWorkspace({
             aria-pressed={activeSection === "overview"}
             title={t("workspaceOverview")}
             className={`flex w-full rounded-xl font-medium transition ${
-                    isCollapsed
-                      ? "h-10 items-center justify-center px-2"
-                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
-                  } ${
+              isCollapsed
+                ? "h-10 items-center justify-center px-2"
+                : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+            } ${
               activeSection === "overview"
                 ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
@@ -117,11 +117,11 @@ export default function ProjectWorkspace({
           >
             <FolderKanban size={isCollapsed ? 17 : 19} className="shrink-0" />
             {!isCollapsed && (
-              <span className={`min-w-0 max-w-full whitespace-normal break-words ${
-                    "text-center sm:text-start"
-                  }`}>
-                    {t("workspaceOverview")}
-                  </span>
+              <span
+                className={`min-w-0 max-w-full whitespace-normal break-words ${"text-center sm:text-start"}`}
+              >
+                {t("workspaceOverview")}
+              </span>
             )}
           </button>
 
@@ -131,10 +131,10 @@ export default function ProjectWorkspace({
             aria-pressed={activeSection === "tasks"}
             title={t("workspaceTasks")}
             className={`flex w-full rounded-xl font-medium transition ${
-                    isCollapsed
-                      ? "h-10 items-center justify-center px-2"
-                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
-                  } ${
+              isCollapsed
+                ? "h-10 items-center justify-center px-2"
+                : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+            } ${
               activeSection === "tasks"
                 ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
@@ -142,11 +142,11 @@ export default function ProjectWorkspace({
           >
             <ListTodo size={isCollapsed ? 17 : 19} className="shrink-0" />
             {!isCollapsed && (
-              <span className={`min-w-0 max-w-full whitespace-normal break-words ${
-                    "text-center sm:text-start"
-                  }`}>
-                    {t("workspaceTasks")}
-                  </span>
+              <span
+                className={`min-w-0 max-w-full whitespace-normal break-words ${"text-center sm:text-start"}`}
+              >
+                {t("workspaceTasks")}
+              </span>
             )}
           </button>
 
@@ -156,10 +156,10 @@ export default function ProjectWorkspace({
             aria-pressed={activeSection === "members"}
             title={t("workspaceMembers")}
             className={`flex w-full rounded-xl font-medium transition ${
-                    isCollapsed
-                      ? "h-10 items-center justify-center px-2"
-                      : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
-                  } ${
+              isCollapsed
+                ? "h-10 items-center justify-center px-2"
+                : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+            } ${
               activeSection === "members"
                 ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
@@ -167,18 +167,16 @@ export default function ProjectWorkspace({
           >
             <Users size={isCollapsed ? 17 : 19} className="shrink-0" />
             {!isCollapsed && (
-              <span className={`min-w-0 max-w-full whitespace-normal break-words ${
-                    "text-center sm:text-start"
-                  }`}>
-                    {t("workspaceMembers")}
-                  </span>
+              <span
+                className={`min-w-0 max-w-full whitespace-normal break-words ${"text-center sm:text-start"}`}
+              >
+                {t("workspaceMembers")}
+              </span>
             )}
           </button>
 
           {(canManageSettings || canLeaveProject) && (
             <>
-              <div className="my-2 h-px bg-[var(--border)]" />
-
               {canManageSettings && (
                 <button
                   type="button"
@@ -197,20 +195,23 @@ export default function ProjectWorkspace({
                 >
                   <Settings size={isCollapsed ? 17 : 19} className="shrink-0" />
                   {!isCollapsed && (
-                    <span className={`min-w-0 max-w-full whitespace-normal break-words ${
-                    "text-center sm:text-start"
-                  }`}>
-                    {t("workspaceSettings")}
-                  </span>
+                    <span
+                      className={`min-w-0 max-w-full whitespace-normal break-words ${"text-center sm:text-start"}`}
+                    >
+                      {t("workspaceSettings")}
+                    </span>
                   )}
                 </button>
               )}
+
+              <div className="my-2 h-px bg-[var(--border)]" />
 
               {canLeaveProject && (
                 <div className={isCollapsed ? "flex justify-center" : ""}>
                   <LeaveProjectDialog
                     projectId={projectId}
                     isCollapsed={isCollapsed}
+                    isOwner={canManageSettings}
                   />
                 </div>
               )}

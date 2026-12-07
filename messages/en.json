@@ -216,6 +216,8 @@
     "dangerZoneTitle": "Danger zone",
     "viewProject": "View project",
     "leaveProject": "Leave project",
+    "ownerCannotLeaveTitle": "You cannot leave the project yet",
+    "ownerCannotLeaveDescription": "As the project owner, you must first transfer ownership to another member or delete the project. Once you have made either decision, you can leave the project.",
     "leaveTitle": "Leave this project?",
     "leaveDescription": "Are you sure you want to leave this project?",
     "leaveWarning": "All tasks assigned to you will become unassigned. The tasks, comments, and other project content will remain preserved and unchanged.",
