@@ -24,6 +24,7 @@ export type Task = {
   creator: {
     full_name: string | null;
     avatar_url: string | null;
+    isFormerMember: boolean;
   } | null;
 };
 

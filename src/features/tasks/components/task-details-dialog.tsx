@@ -123,8 +123,15 @@ export default function TaskDetailsDialog({
               <p className="text-xs text-[var(--muted)]">
                 {t("details.creator")}
               </p>
-              <p className="mt-1 text-sm font-medium">
-                {task.creator?.full_name || t("unknownMember")}
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-sm font-medium">
+                <span>
+                  {task.creator?.full_name || t("unknownMember")}
+                </span>
+                {task.creator?.isFormerMember && (
+                  <span className="text-xs font-normal text-[var(--muted)]">
+                    ({t("formerMember")})
+                  </span>
+                )}
               </p>
             </div>
 

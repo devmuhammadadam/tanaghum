@@ -254,6 +254,7 @@
     "scrollHint": "← Scroll to see more →",
     "assignedTo": "Assigned to {name}",
     "unknownMember": "Unknown member",
+    "formerMember": "Former member",
     "emptyColumn": "No tasks here yet.",
     "saveChanges": "Save changes",
     "cancel": "Cancel",

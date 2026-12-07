@@ -93,6 +93,10 @@ export default async function ProjectDetailsPage({
   }
 
   const members = (membersData ?? []) as unknown as ProjectMember[];
+  const currentMemberIds = new Set(
+    members.map((member) => member.user_id),
+  );
+
   const projectOwner = members.find(
     (member) => member.user_id === project.owner_id,
   );
@@ -170,12 +174,11 @@ export default async function ProjectDetailsPage({
             avatar_url: assignee.profile?.avatar_url ?? null,
           }
         : null,
-      creator: creator
-        ? {
-            full_name: creator.full_name,
-            avatar_url: creator.avatar_url,
-          }
-        : null,
+      creator: {
+        full_name: creator?.full_name ?? null,
+        avatar_url: creator?.avatar_url ?? null,
+        isFormerMember: !currentMemberIds.has(task.created_by),
+      },
     };
   });
 
@@ -243,12 +246,11 @@ export default async function ProjectDetailsPage({
 
         return {
           ...comment,
-          author: author
-            ? {
-                full_name: author.full_name,
-                avatar_url: author.avatar_url,
-              }
-            : null,
+          author: {
+            full_name: author?.full_name ?? null,
+            avatar_url: author?.avatar_url ?? null,
+            isFormerMember: !currentMemberIds.has(comment.user_id),
+          },
         };
       });
     }

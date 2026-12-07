@@ -254,6 +254,7 @@
     "scrollHint": "→ مرّر لإظهار المزيد ←",
     "assignedTo": "المسؤول: {name}",
     "unknownMember": "عضو غير معروف",
+    "formerMember": "عضو سابق",
     "emptyColumn": "لا توجد مهام هنا حتى الآن.",
     "saveChanges": "حفظ التغييرات",
     "cancel": "إلغاء",

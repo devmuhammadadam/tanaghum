@@ -365,6 +365,7 @@ export default function TaskBoard({
           ? {
               full_name: creatorMember.profile.full_name,
               avatar_url: creatorMember.profile.avatar_url,
+              isFormerMember: false,
             }
           : null,
       };
