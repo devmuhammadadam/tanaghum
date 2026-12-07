@@ -276,7 +276,7 @@ export async function removeProjectMemberAction(
 export async function updateProjectMemberRoleAction(
   projectId: string,
   userId: string,
-  role: "admin" | "member"
+  role: "owner" | "admin" | "member"
 ): Promise<MemberActionResult> {
   const { locale, supabase } = await getAuthenticatedContext();
 
@@ -291,6 +291,22 @@ export async function updateProjectMemberRoleAction(
       status: "error",
       message: validation.error.issues[0]?.message ?? "invalidInput",
     };
+  }
+
+  if (validation.data.role === "owner") {
+    const { error } = await supabase.rpc("transfer_project_ownership", {
+      p_project_id: validation.data.projectId,
+      p_new_owner_id: validation.data.userId,
+    });
+
+    if (error) {
+      console.error("Transferring project ownership failed:", error);
+      return { status: "error", message: "ownershipTransferFailed" };
+    }
+
+    revalidateProject(locale, projectId);
+
+    return { status: "success", message: "ownershipTransferred" };
   }
 
   const { error } = await supabase.rpc("update_project_member_role", {

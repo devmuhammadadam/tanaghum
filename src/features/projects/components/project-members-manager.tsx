@@ -56,6 +56,8 @@ export default function ProjectMembersManager({
     "member",
   );
   const [feedback, setFeedback] = useState<MemberActionResult | null>(null);
+  const [ownershipTransferTarget, setOwnershipTransferTarget] =
+    useState<Member | null>(null);
 
   const canManage = currentRole === "owner" || currentRole === "admin";
   const isOwner = currentRole === "owner";
@@ -126,9 +128,25 @@ export default function ProjectMembersManager({
     runAction(() => removeProjectMemberAction(projectId, member.user_id));
   }
 
-  function changeRole(member: Member, role: "admin" | "member") {
+  function changeRole(member: Member, role: ProjectRole) {
+    if (role === "owner") {
+      setOwnershipTransferTarget(member);
+      return;
+    }
+
     runAction(() =>
       updateProjectMemberRoleAction(projectId, member.user_id, role),
+    );
+  }
+
+  function confirmOwnershipTransfer() {
+    if (!ownershipTransferTarget) return;
+
+    const target = ownershipTransferTarget;
+    setOwnershipTransferTarget(null);
+
+    runAction(() =>
+      updateProjectMemberRoleAction(projectId, target.user_id, "owner"),
     );
   }
 
@@ -303,7 +321,7 @@ export default function ProjectMembersManager({
                         onChange={(event) =>
                           changeRole(
                             member,
-                            event.target.value as "admin" | "member",
+                            event.target.value as ProjectRole,
                           )
                         }
                         disabled={isPending}
@@ -312,6 +330,9 @@ export default function ProjectMembersManager({
                       >
                         <option value="admin">{t("roles.admin")}</option>
                         <option value="member">{t("roles.member")}</option>
+                        {isOwner && (
+                          <option value="owner">{t("roles.owner")}</option>
+                        )}
                       </select>
                     )}
 
@@ -339,6 +360,72 @@ export default function ProjectMembersManager({
           })}
         </ul>
       </div>
+
+      {ownershipTransferTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !isPending) {
+              setOwnershipTransferTarget(null);
+            }
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="ownership-transfer-title"
+            aria-describedby="ownership-transfer-description"
+            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl"
+          >
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Shield size={24} />
+            </div>
+
+            <h2
+              id="ownership-transfer-title"
+              className="text-lg font-bold"
+            >
+              {t("confirmTransferOwnershipTitle")}
+            </h2>
+
+            <p
+              id="ownership-transfer-description"
+              className="mt-3 text-sm leading-7 text-[var(--muted)]"
+            >
+              {t("confirmTransferOwnership", {
+                name:
+                  ownershipTransferTarget.profile?.full_name ||
+                  t("unknownMember"),
+              })}
+            </p>
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setOwnershipTransferTarget(null)}
+                disabled={isPending}
+                className="secondary-button justify-center"
+              >
+                {t("cancelOwnershipTransfer")}
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmOwnershipTransfer}
+                disabled={isPending}
+                className="primary-button justify-center"
+              >
+                {isPending ? (
+                  <LoadingIndicator label={tl("updating")} size="sm" />
+                ) : (
+                  t("confirmOwnershipTransferButton")
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

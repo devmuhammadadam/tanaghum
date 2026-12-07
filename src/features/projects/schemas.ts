@@ -27,7 +27,7 @@ export const projectMemberSchema = z.object({
 });
 
 export const updateProjectMemberRoleSchema = projectMemberSchema.extend({
-  role: z.enum(["admin", "member"]),
+  role: z.enum(["owner", "admin", "member"]),
 });
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
