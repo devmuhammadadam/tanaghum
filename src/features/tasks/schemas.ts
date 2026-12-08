@@ -11,7 +11,7 @@ export type Task = {
   project_id: string;
   title: string;
   description: string | null;
-  created_by: string;
+  created_by: string | null;
   assignee_id: string | null;
   status: TaskStatus;
   priority: TaskPriority;
