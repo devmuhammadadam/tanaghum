@@ -121,7 +121,7 @@ export default async function ProjectDetailsPage({
   const { data: tasksData, error: tasksError } = await supabase
     .from("tasks")
     .select(
-      "id, project_id, title, description, created_by, assignee_id, status, priority, created_at, updated_at",
+      "id, project_id, title, description, created_by, creator_history_id, assignee_id, status, priority, created_at, updated_at",
     )
     .eq("project_id", projectId)
     .order("created_at", { ascending: false });
@@ -131,7 +131,19 @@ export default async function ProjectDetailsPage({
   }
 
   const creatorIds = [
-    ...new Set((tasksData ?? []).map((task) => task.created_by)),
+    ...new Set(
+      (tasksData ?? [])
+        .map((task) => task.created_by)
+        .filter((id): id is string => id !== null),
+    ),
+  ];
+
+  const creatorHistoryIds = [
+    ...new Set(
+      (tasksData ?? [])
+        .map((task) => task.creator_history_id)
+        .filter((id): id is string => id !== null),
+    ),
   ];
 
   let creatorProfiles: {
@@ -141,15 +153,40 @@ export default async function ProjectDetailsPage({
   }[] = [];
 
   if (creatorIds.length > 0) {
-    const { data: profilesData, error: profilesError } = await supabase
+    const { data, error } = await supabase
       .from("profiles")
       .select("id, full_name, avatar_url")
       .in("id", creatorIds);
 
-    if (profilesError) {
-      console.error("Failed to load task creators:", profilesError);
+    if (error) {
+      console.error("Failed to load task creators:", {
+        message: error.message,
+        code: error.code,
+      });
     } else {
-      creatorProfiles = profilesData ?? [];
+      creatorProfiles = data ?? [];
+    }
+  }
+
+  let creatorHistory: {
+    id: string;
+    user_id: string | null;
+    full_name: string;
+  }[] = [];
+
+  if (creatorHistoryIds.length > 0) {
+    const { data, error } = await supabase
+      .from("project_member_history")
+      .select("id, user_id, full_name")
+      .in("id", creatorHistoryIds);
+
+    if (error) {
+      console.error("Failed to load task creator history:", {
+        message: error.message,
+        code: error.code,
+      });
+    } else {
+      creatorHistory = data ?? [];
     }
   }
 
@@ -157,12 +194,22 @@ export default async function ProjectDetailsPage({
     creatorProfiles.map((profile) => [profile.id, profile]),
   );
 
+  const creatorHistoryMap = new Map(
+    creatorHistory.map((record) => [record.id, record]),
+  );
+
   const tasks: Task[] = (tasksData ?? []).map((task) => {
     const assignee = task.assignee_id
       ? members.find((member) => member.user_id === task.assignee_id)
       : null;
 
-    const creator = creatorProfilesMap.get(task.created_by);
+    const creator = task.created_by
+      ? creatorProfilesMap.get(task.created_by)
+      : undefined;
+
+    const historicalCreator = task.creator_history_id
+      ? creatorHistoryMap.get(task.creator_history_id)
+      : undefined;
 
     return {
       ...task,
@@ -175,9 +222,12 @@ export default async function ProjectDetailsPage({
           }
         : null,
       creator: {
-        full_name: creator?.full_name ?? null,
+        full_name:
+          creator?.full_name ?? historicalCreator?.full_name ?? null,
         avatar_url: creator?.avatar_url ?? null,
-        isFormerMember: !currentMemberIds.has(task.created_by),
+        isFormerMember:
+          historicalCreator !== undefined &&
+          historicalCreator.user_id === null,
       },
     };
   });
@@ -203,7 +253,7 @@ export default async function ProjectDetailsPage({
   if (taskIds.length > 0) {
     const { data: commentsData, error: commentsError } = await supabase
       .from("task_comments")
-      .select("id, task_id, user_id, content, created_at, updated_at")
+      .select("id, task_id, user_id, author_history_id, content, created_at, updated_at")
       .in("task_id", taskIds)
       .order("created_at", { ascending: true });
 
@@ -211,7 +261,19 @@ export default async function ProjectDetailsPage({
       console.error("Failed to load task comments:", commentsError);
     } else {
       const commentUserIds = [
-        ...new Set((commentsData ?? []).map((comment) => comment.user_id)),
+        ...new Set(
+          (commentsData ?? [])
+            .map((comment) => comment.user_id)
+            .filter((id): id is string => id !== null),
+        ),
+      ];
+
+      const commentHistoryIds = [
+        ...new Set(
+          (commentsData ?? [])
+            .map((comment) => comment.author_history_id)
+            .filter((id): id is string => id !== null),
+        ),
       ];
 
       let commentProfiles: {
@@ -221,19 +283,40 @@ export default async function ProjectDetailsPage({
       }[] = [];
 
       if (commentUserIds.length > 0) {
-        const { data: profilesData, error: commentProfilesError } =
-          await supabase
-            .from("profiles")
-            .select("id, full_name, avatar_url")
-            .in("id", commentUserIds);
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("id, full_name, avatar_url")
+          .in("id", commentUserIds);
 
-        if (commentProfilesError) {
-          console.error(
-            "Failed to load comment authors:",
-            commentProfilesError,
-          );
+        if (error) {
+          console.error("Failed to load comment authors:", {
+            message: error.message,
+            code: error.code,
+          });
         } else {
-          commentProfiles = profilesData ?? [];
+          commentProfiles = data ?? [];
+        }
+      }
+
+      let commentHistory: {
+        id: string;
+        user_id: string | null;
+        full_name: string;
+      }[] = [];
+
+      if (commentHistoryIds.length > 0) {
+        const { data, error } = await supabase
+          .from("project_member_history")
+          .select("id, user_id, full_name")
+          .in("id", commentHistoryIds);
+
+        if (error) {
+          console.error("Failed to load comment author history:", {
+            message: error.message,
+            code: error.code,
+          });
+        } else {
+          commentHistory = data ?? [];
         }
       }
 
@@ -241,15 +324,28 @@ export default async function ProjectDetailsPage({
         commentProfiles.map((profile) => [profile.id, profile]),
       );
 
+      const commentHistoryMap = new Map(
+        commentHistory.map((record) => [record.id, record]),
+      );
+
       comments = (commentsData ?? []).map((comment) => {
-        const author = commentProfilesMap.get(comment.user_id);
+        const author = comment.user_id
+          ? commentProfilesMap.get(comment.user_id)
+          : undefined;
+
+        const historicalAuthor = comment.author_history_id
+          ? commentHistoryMap.get(comment.author_history_id)
+          : undefined;
 
         return {
           ...comment,
           author: {
-            full_name: author?.full_name ?? null,
+            full_name:
+              author?.full_name ?? historicalAuthor?.full_name ?? null,
             avatar_url: author?.avatar_url ?? null,
-            isFormerMember: !currentMemberIds.has(comment.user_id),
+            isFormerMember:
+              historicalAuthor !== undefined &&
+              historicalAuthor.user_id === null,
           },
         };
       });
