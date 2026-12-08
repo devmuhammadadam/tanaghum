@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { createClient } from "@/lib/supabase/server";
 import ProfileSettingsForm from "@/features/profile/components/profile-settings-form";
+import DeleteAccountSection from "@/features/account/components/delete-account-section";
 
 export default async function SettingsPage() {
   const locale = await getLocale();
@@ -54,6 +55,10 @@ export default async function SettingsPage() {
             email={email}
             avatarUrl={profile?.avatar_url ?? null}
           />
+        </div>
+
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+          <DeleteAccountSection />
         </div>
       </div>
     </main>
