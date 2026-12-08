@@ -226,8 +226,9 @@ export default async function ProjectDetailsPage({
           creator?.full_name ?? historicalCreator?.full_name ?? null,
         avatar_url: creator?.avatar_url ?? null,
         isFormerMember:
-          historicalCreator !== undefined &&
-          historicalCreator.user_id === null,
+          (task.created_by !== null &&
+            !currentMemberIds.has(task.created_by)) ||
+          historicalCreator?.user_id === null,
       },
     };
   });
@@ -344,8 +345,9 @@ export default async function ProjectDetailsPage({
               author?.full_name ?? historicalAuthor?.full_name ?? null,
             avatar_url: author?.avatar_url ?? null,
             isFormerMember:
-              historicalAuthor !== undefined &&
-              historicalAuthor.user_id === null,
+              (comment.user_id !== null &&
+                !currentMemberIds.has(comment.user_id)) ||
+              historicalAuthor?.user_id === null,
           },
         };
       });
