@@ -352,7 +352,17 @@
     "invalidInput": "Please check the submitted information.",
     "updateFailed": "Failed to update your profile. Please try again.",
     "updatedSuccessfully": "Your profile has been updated successfully.",
-    "settings": "Settings"
+    "settings": "Settings",
+    "deleteAccount": "Delete Account",
+    "deleteAccountDescription": "Permanently delete your account and remove your access to Tanaghum.",
+    "deleteAccountWarningTitle": "What happens when you delete your account?",
+    "deleteAccountWarning": "Your project memberships will be removed. Tasks and comments you created will remain in their projects and display your name with a Former member label. Your notifications and personal profile will be deleted. This action cannot be undone.",
+    "deleteAccountOwnerBlocked": "You own one or more projects. Transfer ownership or delete those projects before deleting your account.",
+    "deleteAccountConfirmation": "I understand that my account will be permanently deleted and my remaining contributions will be preserved.",
+    "deleteAccountButton": "Permanently Delete Account",
+    "deletingAccount": "Deleting account...",
+    "deleteAccountFailed": "We couldn't delete your account. Please try again.",
+    "deleteAccountUnexpected": "An unexpected error occurred. Please try again."
   },
   "loading": {
     "general": "Bringing everything together...",
