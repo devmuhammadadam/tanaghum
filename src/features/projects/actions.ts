@@ -10,6 +10,8 @@ import {
   createProjectSchema,
   findProjectInviteCandidateSchema,
   projectMemberSchema,
+  projectJoinRequestSchema,
+  projectJoinRequestIdSchema,
   updateProjectMemberRoleSchema,
   updateProjectSchema,
   type ProjectMemberCandidate,
@@ -351,4 +353,117 @@ export async function leaveProjectAction(
   revalidateProject(locale, validatedProjectId);
 
   return { status: "success", message: "projectLeft" };
+}
+
+
+export async function submitProjectJoinRequestAction(
+  projectId: string
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = projectJoinRequestSchema.safeParse({ projectId });
+
+  if (!validation.success) {
+    return { status: "error", message: "invalidInput" };
+  }
+
+  const { error } = await supabase.rpc("submit_project_join_request", {
+    p_project_id: validation.data.projectId,
+  });
+
+  if (error) {
+    console.error("Submitting project join request failed:", error);
+    return { status: "error", message: "joinRequestSubmitFailed" };
+  }
+
+  revalidateProject(locale, validation.data.projectId);
+  revalidatePath(`/${locale}/projects/${validation.data.projectId}`);
+
+  return { status: "success", message: "joinRequestSubmitted" };
+}
+
+export async function cancelProjectJoinRequestAction(
+  projectId: string
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = projectJoinRequestSchema.safeParse({ projectId });
+
+  if (!validation.success) {
+    return { status: "error", message: "invalidInput" };
+  }
+
+  const { error } = await supabase.rpc("cancel_project_join_request", {
+    p_project_id: validation.data.projectId,
+  });
+
+  if (error) {
+    console.error("Canceling project join request failed:", error);
+    return { status: "error", message: "joinRequestCancelFailed" };
+  }
+
+  revalidateProject(locale, validation.data.projectId);
+  revalidatePath(`/${locale}/projects/${validation.data.projectId}`);
+
+  return { status: "success", message: "joinRequestCanceled" };
+}
+
+export async function acceptProjectJoinRequestAction(
+  projectId: string,
+  requestId: string
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = projectJoinRequestIdSchema.safeParse({
+    projectId,
+    requestId,
+  });
+
+  if (!validation.success) {
+    return { status: "error", message: "invalidInput" };
+  }
+
+  const { error } = await supabase.rpc("accept_project_join_request", {
+    p_request_id: validation.data.requestId,
+  });
+
+  if (error) {
+    console.error("Accepting project join request failed:", error);
+    return { status: "error", message: "joinRequestAcceptFailed" };
+  }
+
+  revalidateProject(locale, validation.data.projectId);
+  revalidatePath(`/${locale}/projects/${validation.data.projectId}`);
+
+  return { status: "success", message: "joinRequestAccepted" };
+}
+
+export async function rejectProjectJoinRequestAction(
+  projectId: string,
+  requestId: string
+): Promise<MemberActionResult> {
+  const { locale, supabase } = await getAuthenticatedContext();
+
+  const validation = projectJoinRequestIdSchema.safeParse({
+    projectId,
+    requestId,
+  });
+
+  if (!validation.success) {
+    return { status: "error", message: "invalidInput" };
+  }
+
+  const { error } = await supabase.rpc("reject_project_join_request", {
+    p_request_id: validation.data.requestId,
+  });
+
+  if (error) {
+    console.error("Rejecting project join request failed:", error);
+    return { status: "error", message: "joinRequestRejectFailed" };
+  }
+
+  revalidateProject(locale, validation.data.projectId);
+  revalidatePath(`/${locale}/projects/${validation.data.projectId}`);
+
+  return { status: "success", message: "joinRequestRejected" };
 }
