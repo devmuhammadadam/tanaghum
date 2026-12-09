@@ -67,7 +67,7 @@ export default function UserIdentity({
   if (link && userId) {
     return (
       <Link
-        href={`/members/${userId}`}
+        href={`/users/${userId}`}
         aria-label={name}
         className={`${layoutClass} rounded-md transition-colors hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary`}
       >

@@ -202,7 +202,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                   className="absolute end-0 top-[calc(100%+0.75rem)] z-50 w-56 rounded-2xl border border-border bg-surface p-2 shadow-[0_18px_45px_rgba(20,12,45,0.15)] animate-[mobile-menu-enter_160ms_ease-out]"
                 >
                   <Link
-                    href={`/members/${currentUser.id}`}
+                    href={`/users/${currentUser.id}`}
                     role="menuitem"
                     onClick={() => setIsAccountMenuOpen(false)}
                     className={mobileLinkClass}
@@ -328,7 +328,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                           className="ms-3 mt-1 space-y-1 border-s border-border ps-3"
                         >
                           <Link
-                            href={`/members/${currentUser.id}`}
+                            href={`/users/${currentUser.id}`}
                             onClick={closeMenu}
                             className={mobileLinkClass}
                           >
