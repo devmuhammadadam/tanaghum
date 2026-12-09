@@ -8,7 +8,6 @@ import arMessages from "../../../messages/ar.json";
 import { notFound } from "next/navigation";
 
 import { Providers } from "@/components/providers";
-import { ErudaDebugger } from "@/components/debug/eruda-debugger";
 import { NavigationLoadingProvider } from "@/components/loading";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -137,7 +136,6 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col">
         <Providers>
-          <ErudaDebugger />
           <NextIntlClientProvider locale={locale} messages={messages}>
             <NavigationLoadingProvider>
               <div className="flex min-h-screen flex-col">
