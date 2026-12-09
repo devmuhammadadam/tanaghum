@@ -14,6 +14,9 @@ import {
 
 import { createClient } from "@/lib/supabase/server";
 import ProjectMembersManager from "@/features/projects/components/project-members-manager";
+import ProjectJoinRequestsManager, {
+  type ProjectJoinRequest,
+} from "@/features/projects/components/project-join-requests-manager";
 import ProjectSettings from "@/features/projects/components/project-settings";
 import ProjectWorkspace from "@/features/projects/components/project-workspace";
 import TaskBoard from "@/features/tasks/components/task-board";
@@ -133,6 +136,40 @@ export default async function ProjectDetailsPage({
 
   const canManageSettings = settingsRole === "owner";
   const canLeaveProject = settingsRole !== null;
+  const canManageJoinRequests =
+    settingsRole === "owner" || currentMembership?.role === "admin";
+
+  let joinRequests: ProjectJoinRequest[] = [];
+  let pendingJoinRequestsCount = 0;
+
+  if (canManageJoinRequests) {
+    const [requestsResult, countResult] = await Promise.all([
+      supabase.rpc("list_project_join_requests", {
+        p_project_id: projectId,
+      }),
+      supabase.rpc("count_project_join_requests", {
+        p_project_id: projectId,
+      }),
+    ]);
+
+    if (requestsResult.error) {
+      console.error("Failed to load project join requests:", {
+        message: requestsResult.error.message,
+        code: requestsResult.error.code,
+      });
+    } else {
+      joinRequests = (requestsResult.data ?? []) as ProjectJoinRequest[];
+    }
+
+    if (countResult.error) {
+      console.error("Failed to count project join requests:", {
+        message: countResult.error.message,
+        code: countResult.error.code,
+      });
+    } else {
+      pendingJoinRequestsCount = countResult.data ?? 0;
+    }
+  }
 
   const settingsProject = canManageSettings
     ? { ...project, role: settingsRole }
@@ -412,6 +449,29 @@ export default async function ProjectDetailsPage({
           projectName={project.name}
           canManageSettings={canManageSettings}
           canLeaveProject={canLeaveProject}
+          canManageJoinRequests={canManageJoinRequests}
+          pendingJoinRequestsCount={pendingJoinRequestsCount}
+          requestsContent={
+            canManageJoinRequests ? (
+              <section className="min-w-0 space-y-5">
+                <div>
+                  <p className="section-eyebrow">{t("teamEyebrow")}</p>
+                  <h2 className="mt-1 text-xl font-bold">
+                    {t("workspaceRequests")}
+                  </h2>
+                  <p className="mt-2 text-sm text-[var(--muted)]">
+                    {t("joinRequestsDescription")}
+                  </p>
+                </div>
+
+                <ProjectJoinRequestsManager
+                  projectId={projectId}
+                  requests={joinRequests}
+                  locale={locale}
+                />
+              </section>
+            ) : null
+          }
           settingsContent={
             settingsProject ? <ProjectSettings project={settingsProject} /> : null
           }
