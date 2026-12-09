@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 import {
   signInAction,
@@ -104,6 +105,17 @@ export function AuthForm({ mode, locale }: AuthFormProps) {
           </p>
         )}
       </div>
+
+      {!isRegister && (
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-semibold text-[var(--primary)] transition hover:opacity-80"
+          >
+            {t("forgotPassword.link")}
+          </Link>
+        </div>
+      )}
 
       {isRegister && (
         <div className="space-y-2">
