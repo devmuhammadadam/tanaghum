@@ -127,6 +127,11 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
+button,
+a {
+  cursor: pointer !important;
+}
+
 ::selection {
   background: var(--primary-soft);
   color: var(--foreground);
@@ -343,7 +348,8 @@ html[lang="ar"] .section-title {
 }
 
 @keyframes loading-orbit-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.45;
     transform: scale(0.88);
   }
