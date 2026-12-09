@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessageSquare, Pencil, Send, Trash2, X } from "lucide-react";
 import { LoadingIndicator } from "@/components/loading";
+import UserIdentity from "@/components/user-identity";
 
 import {
   createCommentAction,
@@ -248,17 +249,22 @@ export default function TaskComments({
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-1 text-xs font-semibold">
-                      <span className="truncate">
-                        {comment.author?.full_name ||
-                          (isOptimistic ? "..." : t("unknownMember"))}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <UserIdentity
+                        userId={comment.user_id}
+                        name={
+                          comment.author?.full_name ||
+                          (isOptimistic ? "..." : t("unknownMember"))
+                        }
+                        avatarUrl={comment.author?.avatar_url ?? null}
+                        size="xs"
+                      />
                       {comment.author?.isFormerMember && (
                         <span className="shrink-0 text-[10px] font-normal text-[var(--muted)]">
                           ({t("formerMember")})
                         </span>
                       )}
-                    </p>
+                    </div>
                     <time
                       dateTime={comment.created_at}
                       className="mt-1 block text-[10px] text-[var(--muted)]"

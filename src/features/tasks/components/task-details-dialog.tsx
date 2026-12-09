@@ -8,6 +8,7 @@ import type { Task } from "../schemas";
 import type { TaskComment } from "../comment-types";
 import type { ProjectRole } from "@/features/projects/schemas";
 import TaskComments from "./task-comments";
+import UserIdentity from "@/components/user-identity";
 
 type Props = {
   projectId: string;
@@ -116,23 +117,37 @@ export default function TaskDetailsDialog({
           <div className="grid gap-4 rounded-xl bg-[var(--surface-secondary)] p-4 sm:grid-cols-2">
             <div>
               <p className="text-xs text-[var(--muted)]">{t("assignee")}</p>
-              <p className="mt-1 text-sm font-medium">{assigneeName}</p>
+              <div className="mt-2">
+                {task.assignee_id ? (
+                  <UserIdentity
+                    userId={task.assignee_id}
+                    name={assigneeName}
+                    avatarUrl={task.assignee?.avatar_url ?? null}
+                    size="sm"
+                  />
+                ) : (
+                  <p className="text-sm font-medium">{assigneeName}</p>
+                )}
+              </div>
             </div>
 
             <div>
               <p className="text-xs text-[var(--muted)]">
                 {t("details.creator")}
               </p>
-              <p className="mt-1 flex flex-wrap items-center gap-1 text-sm font-medium">
-                <span>
-                  {task.creator?.full_name || t("unknownMember")}
-                </span>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <UserIdentity
+                  userId={task.creator?.user_id ?? null}
+                  name={task.creator?.full_name || t("unknownMember")}
+                  avatarUrl={task.creator?.avatar_url ?? null}
+                  size="sm"
+                />
                 {task.creator?.isFormerMember && (
                   <span className="text-xs font-normal text-[var(--muted)]">
                     ({t("formerMember")})
                   </span>
                 )}
-              </p>
+              </div>
             </div>
 
             <div className="sm:col-span-2">

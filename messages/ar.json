@@ -362,7 +362,29 @@
     "deleteAccountButton": "حذف الحساب نهائيًا",
     "deletingAccount": "جارٍ حذف الحساب...",
     "deleteAccountFailed": "تعذر حذف حسابك. يرجى المحاولة مرة أخرى.",
-    "deleteAccountUnexpected": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+    "deleteAccountUnexpected": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+    "bio": "نبذة عني",
+    "bioPlaceholder": "اكتب نبذة قصيرة عن نفسك...",
+    "bioHint": "الحد الأقصى 500 حرف.",
+    "contactEmail": "بريد التواصل العام",
+    "contactEmailPlaceholder": "name@example.com",
+    "contactEmailHint": "هذا البريد منفصل عن بريد تسجيل الدخول إلى حسابك.",
+    "phone": "رقم الهاتف",
+    "phonePlaceholder": "أدخل رقم هاتفك",
+    "externalLinks": "الروابط الخارجية",
+    "externalLinksHint": "أضف روابط حساباتك المهنية أو الاجتماعية. تُقبل روابط HTTP وHTTPS فقط، وبحد أقصى 10 روابط.",
+    "externalLinkNumber": "الرابط الخارجي رقم {number}",
+    "addExternalLink": "إضافة رابط",
+    "removeExternalLink": "حذف الرابط",
+    "remove": "حذف",
+    "bioTooLong": "يجب ألا تتجاوز النبذة 500 حرف.",
+    "invalidContactEmail": "يرجى إدخال بريد إلكتروني صالح للتواصل.",
+    "contactEmailTooLong": "يجب ألا يتجاوز بريد التواصل 254 حرفًا.",
+    "phoneTooLong": "يجب ألا يتجاوز رقم الهاتف 30 حرفًا.",
+    "invalidExternalLink": "يرجى إدخال رابط خارجي صالح.",
+    "invalidExternalLinkProtocol": "يجب أن يبدأ الرابط بـ HTTP أو HTTPS.",
+    "tooManyExternalLinks": "يمكنك إضافة 10 روابط كحد أقصى.",
+    "publicPage": "ملفي الشخصي العام"
   },
   "loading": {
     "general": "نجهّز كل شيء...",
@@ -373,5 +395,27 @@
     "creating": "جارٍ الإنشاء...",
     "deleting": "جارٍ الحذف...",
     "updating": "جارٍ التحديث..."
+  },
+  "publicProfile": {
+    "eyebrow": "ملف العضو",
+    "title": "الملف الشخصي",
+    "unnamedMember": "عضو في تناغم",
+    "contactInformation": "معلومات التواصل",
+    "projectsEyebrow": "الأعمال العامة",
+    "projectsTitle": "المشاريع العامة",
+    "noProjects": "لا توجد مشاريع عامة بعد",
+    "noProjectsDescription": "ليس لدى هذا العضو مشاريع عامة لعرضها حاليًا.",
+    "createdAt": "تاريخ الإنشاء {date}",
+    "viewProject": "عرض المشروع"
+  },
+  "publicProject": {
+    "eyebrow": "مشروع عام",
+    "owner": "صاحب المشروع",
+    "unnamedOwner": "عضو في تناغم",
+    "createdAt": "تاريخ الإنشاء",
+    "updatedAt": "آخر تحديث",
+    "members": "أعضاء الفريق",
+    "membersCount": "{count, plural, =0 {لا يوجد أعضاء} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+    "publicProject": "مشروع عام"
   }
 }

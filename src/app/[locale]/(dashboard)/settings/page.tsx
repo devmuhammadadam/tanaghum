@@ -4,6 +4,36 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import ProfileSettingsForm from "@/features/profile/components/profile-settings-form";
 import DeleteAccountSection from "@/features/account/components/delete-account-section";
+import type { MyProfileSettings } from "@/features/profile/types";
+
+function parseProfileSettings(value: unknown): MyProfileSettings | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return null;
+  }
+
+  const profile = value as Record<string, unknown>;
+
+  if (
+    typeof profile.id !== "string" ||
+    !(profile.full_name === null || typeof profile.full_name === "string") ||
+    !(profile.avatar_url === null || typeof profile.avatar_url === "string") ||
+    !(profile.bio === null || typeof profile.bio === "string") ||
+    !(profile.contact_email === null || typeof profile.contact_email === "string") ||
+    !(profile.phone === null || typeof profile.phone === "string") ||
+    !Array.isArray(profile.external_links) ||
+    !profile.external_links.every(
+      (link) =>
+        link !== null &&
+        typeof link === "object" &&
+        !Array.isArray(link) &&
+        typeof (link as Record<string, unknown>).url === "string",
+    )
+  ) {
+    return null;
+  }
+
+  return profile as unknown as MyProfileSettings;
+}
 
 export default async function SettingsPage() {
   const locale = await getLocale();
@@ -11,7 +41,6 @@ export default async function SettingsPage() {
 
   const supabase = await createClient();
 
-  // Verify the authenticated user
   const {
     data: { user },
     error: authError,
@@ -21,18 +50,22 @@ export default async function SettingsPage() {
     redirect(`/${locale}/login`);
   }
 
-  // Load the user's profile
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("full_name, avatar_url")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data, error: profileError } = await supabase.rpc(
+    "get_my_profile_settings",
+  );
 
   if (profileError) {
-    console.error("Failed to load user profile:", profileError);
+    console.error("Failed to load user profile settings:", profileError);
   }
 
-  const fullName = profile?.full_name || user.user_metadata?.full_name || "";
+  const profile = parseProfileSettings(data);
+
+  if (data && !profile) {
+    console.error("Invalid profile settings response.");
+  }
+
+  const fullName =
+    profile?.full_name || user.user_metadata?.full_name || "";
 
   const email = user.email ?? "";
 
@@ -54,6 +87,10 @@ export default async function SettingsPage() {
             fullName={fullName}
             email={email}
             avatarUrl={profile?.avatar_url ?? null}
+            bio={profile?.bio ?? null}
+            contactEmail={profile?.contact_email ?? null}
+            phone={profile?.phone ?? null}
+            externalLinks={profile?.external_links ?? []}
           />
         </div>
 

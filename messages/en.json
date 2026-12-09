@@ -362,7 +362,29 @@
     "deleteAccountButton": "Permanently Delete Account",
     "deletingAccount": "Deleting account...",
     "deleteAccountFailed": "We couldn't delete your account. Please try again.",
-    "deleteAccountUnexpected": "An unexpected error occurred. Please try again."
+    "deleteAccountUnexpected": "An unexpected error occurred. Please try again.",
+    "bio": "About",
+    "bioPlaceholder": "Write a short introduction about yourself...",
+    "bioHint": "Maximum 500 characters.",
+    "contactEmail": "Public Contact Email",
+    "contactEmailPlaceholder": "name@example.com",
+    "contactEmailHint": "This email is separate from your sign-in email.",
+    "phone": "Phone Number",
+    "phonePlaceholder": "Enter your phone number",
+    "externalLinks": "External Links",
+    "externalLinksHint": "Add links to your professional or social profiles. Only HTTP and HTTPS links are accepted. Maximum 10 links.",
+    "externalLinkNumber": "External link {number}",
+    "addExternalLink": "Add a link",
+    "removeExternalLink": "Remove link",
+    "remove": "Remove",
+    "bioTooLong": "Your introduction must not exceed 500 characters.",
+    "invalidContactEmail": "Please enter a valid contact email address.",
+    "contactEmailTooLong": "The contact email must not exceed 254 characters.",
+    "phoneTooLong": "The phone number must not exceed 30 characters.",
+    "invalidExternalLink": "Please enter a valid external link.",
+    "invalidExternalLinkProtocol": "External links must use HTTP or HTTPS.",
+    "tooManyExternalLinks": "You can add a maximum of 10 external links.",
+    "publicPage": "My public profile"
   },
   "loading": {
     "general": "Bringing everything together...",
@@ -373,5 +395,27 @@
     "creating": "Creating...",
     "deleting": "Deleting...",
     "updating": "Updating..."
+  },
+  "publicProfile": {
+    "eyebrow": "MEMBER PROFILE",
+    "title": "Profile",
+    "unnamedMember": "Tanaghum Member",
+    "contactInformation": "Contact information",
+    "projectsEyebrow": "PUBLIC WORK",
+    "projectsTitle": "Public projects",
+    "noProjects": "No public projects yet",
+    "noProjectsDescription": "This member has no public projects to display.",
+    "createdAt": "Created {date}",
+    "viewProject": "View project"
+  },
+  "publicProject": {
+    "eyebrow": "PUBLIC PROJECT",
+    "owner": "Project owner",
+    "unnamedOwner": "Tanaghum Member",
+    "createdAt": "Created",
+    "updatedAt": "Last updated",
+    "members": "Team members",
+    "membersCount": "{count, plural, =0 {No members} one {# member} other {# members}}",
+    "publicProject": "Public project"
   }
 }

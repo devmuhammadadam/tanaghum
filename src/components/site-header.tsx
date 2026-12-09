@@ -158,14 +158,18 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
 
         {/* Desktop navigation: Dashboard only */}
         <div className="hidden items-center gap-7 md:flex">
-          {currentUser && !isDashboardRoute && (
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-            >
-              <LayoutGrid size={18} aria-hidden="true" />
-              {t("openDashboard")}
-            </Link>
+          {currentUser && (
+            <>
+              {!isDashboardRoute && (
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  <LayoutGrid size={18} aria-hidden="true" />
+                  {t("openDashboard")}
+                </Link>
+              )}
+            </>
           )}
         </div>
 
@@ -197,6 +201,20 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                   role="menu"
                   className="absolute end-0 top-[calc(100%+0.75rem)] z-50 w-56 rounded-2xl border border-border bg-surface p-2 shadow-[0_18px_45px_rgba(20,12,45,0.15)] animate-[mobile-menu-enter_160ms_ease-out]"
                 >
+                  <Link
+                    href={`/members/${currentUser.id}`}
+                    role="menuitem"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className={mobileLinkClass}
+                  >
+                    <UserRound
+                      size={19}
+                      className="shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{profile("publicPage")}</span>
+                  </Link>
+
                   <Link
                     href="/settings"
                     role="menuitem"
@@ -310,6 +328,19 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                           className="ms-3 mt-1 space-y-1 border-s border-border ps-3"
                         >
                           <Link
+                            href={`/members/${currentUser.id}`}
+                            onClick={closeMenu}
+                            className={mobileLinkClass}
+                          >
+                            <UserRound
+                              size={19}
+                              className="shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                            <span>{profile("publicPage")}</span>
+                          </Link>
+
+                          <Link
                             href="/settings"
                             onClick={closeMenu}
                             className={mobileLinkClass}
@@ -323,16 +354,8 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                           </Link>
 
                           <form action={signOutAction} className="w-full">
-                            <input
-                              type="hidden"
-                              name="locale"
-                              value={locale}
-                            />
-                            <input
-                              type="hidden"
-                              name="returnTo"
-                              value="home"
-                            />
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="returnTo" value="home" />
 
                             <button
                               type="submit"
@@ -346,22 +369,18 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                       )}
 
                       {!isDashboardRoute && (
-                        <>
-                          <div className="my-1 h-px bg-border" />
-
-                          <Link
-                            href="/dashboard"
-                            onClick={closeMenu}
-                            className={mobileLinkClass}
-                          >
-                            <LayoutGrid
-                              size={19}
-                              className="shrink-0 text-primary"
-                              aria-hidden="true"
-                            />
-                            <span>{t("openDashboard")}</span>
-                          </Link>
-                        </>
+                        <Link
+                          href="/dashboard"
+                          onClick={closeMenu}
+                          className={mobileLinkClass}
+                        >
+                          <LayoutGrid
+                            size={19}
+                            className="shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          <span>{t("openDashboard")}</span>
+                        </Link>
                       )}
                     </>
                   ) : (

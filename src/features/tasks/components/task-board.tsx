@@ -30,6 +30,7 @@ import type { ProjectRole } from "@/features/projects/schemas";
 import TaskDetailsDialog from "./task-details-dialog";
 import type { TaskComment } from "../comment-types";
 import { LoadingIndicator } from "@/components/loading";
+import UserIdentity from "@/components/user-identity";
 
 type Member = {
   user_id: string;
@@ -364,6 +365,7 @@ export default function TaskBoard({
         creator: creatorMember?.profile
           ? {
               full_name: creatorMember.profile.full_name,
+              user_id: currentUserId,
               avatar_url: creatorMember.profile.avatar_url,
               isFormerMember: false,
             }
@@ -735,14 +737,29 @@ export default function TaskBoard({
                       </span>
                     </div>
 
-                    <p className="mt-2 truncate text-xs text-[var(--muted)]">
-                      <span className="font-medium">
+                    <div className="mt-2 flex min-w-0 items-center gap-2 text-xs text-[var(--muted)]">
+                      <span className="shrink-0 font-medium">
                         {t("details.assigneeLabel")}
-                      </span>{" "}
-                      {task.assignee?.full_name ||
-                        memberNames.get(task.assignee_id ?? "") ||
-                        "—"}
-                    </p>
+                      </span>
+                      {task.assignee_id ? (
+                        <UserIdentity
+                          userId={task.assignee_id}
+                          name={
+                            task.assignee?.full_name ||
+                            memberNames.get(task.assignee_id) ||
+                            t("unknownMember")
+                          }
+                          avatarUrl={
+                            task.assignee?.avatar_url ??
+                            members.find((member) => member.user_id === task.assignee_id)?.profile?.avatar_url ??
+                            null
+                          }
+                          size="xs"
+                        />
+                      ) : (
+                        <span>—</span>
+                      )}
+                    </div>
 
                     <div className="mt-3 space-y-3">
                       <div className="flex items-center justify-between gap-2">

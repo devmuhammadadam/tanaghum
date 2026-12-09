@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
@@ -10,7 +10,6 @@ import {
   Globe,
   Lock,
   Users,
-  UserRound,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +20,7 @@ import TaskBoard from "@/features/tasks/components/task-board";
 import type { Task } from "@/features/tasks/schemas";
 import type { TaskComment } from "@/features/tasks/comment-types";
 import type { ProjectRole } from "@/features/projects/schemas";
+import UserIdentity from "@/components/user-identity";
 
 type ProjectPageProps = {
   params: Promise<{ projectId: string }>;
@@ -55,6 +55,10 @@ export default async function ProjectDetailsPage({
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (!user) {
+    redirect(`/${locale}/login`);
+  }
+
   const { data: project, error: projectError } = await supabase
     .from("projects")
     .select(
@@ -69,6 +73,22 @@ export default async function ProjectDetailsPage({
   }
 
   if (!project) {
+    notFound();
+  }
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("project_members")
+    .select("user_id")
+    .eq("project_id", projectId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (membershipError) {
+    console.error("Failed to verify project membership:", membershipError);
+    notFound();
+  }
+
+  if (project.owner_id !== user.id && !membership) {
     notFound();
   }
 
@@ -222,6 +242,7 @@ export default async function ProjectDetailsPage({
           }
         : null,
       creator: {
+        user_id: creator?.id ?? historicalCreator?.user_id ?? null,
         full_name:
           creator?.full_name ?? historicalCreator?.full_name ?? null,
         avatar_url: creator?.avatar_url ?? null,
@@ -441,16 +462,16 @@ export default async function ProjectDetailsPage({
                 </div>
 
                 <div className="mt-5 flex items-center gap-3 rounded-xl bg-[var(--surface-secondary)] px-4 py-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <UserRound size={19} />
-                  </div>
                   <div className="min-w-0">
-                    <p className="text-xs text-[var(--muted)]">
+                    <p className="mb-2 text-xs text-[var(--muted)]">
                       {t("projectOwner")}
                     </p>
-                    <p className="mt-1 truncate text-sm font-semibold">
-                      {projectOwner?.profile?.full_name || t("unknownOwner")}
-                    </p>
+                    <UserIdentity
+                      userId={project.owner_id}
+                      name={projectOwner?.profile?.full_name || t("unknownOwner")}
+                      avatarUrl={projectOwner?.profile?.avatar_url ?? null}
+                      size="md"
+                    />
                   </div>
                 </div>
 

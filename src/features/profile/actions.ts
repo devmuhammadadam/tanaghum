@@ -15,7 +15,6 @@ export async function updateProfileAction(
   const locale = await getLocale();
   const supabase = await createClient();
 
-  // Verify the authenticated user
   const {
     data: { user },
     error: authError,
@@ -25,9 +24,26 @@ export async function updateProfileAction(
     redirect(`/${locale}/login`);
   }
 
-  // Validate submitted data
+  const getString = (key: string): string => {
+    const value = formData.get(key);
+    return typeof value === "string" ? value : "";
+  };
+
+  let externalLinks: unknown;
+
+  try {
+    const rawExternalLinks = getString("externalLinks");
+    externalLinks = rawExternalLinks ? JSON.parse(rawExternalLinks) : [];
+  } catch {
+    return { status: "error", message: "invalidInput" };
+  }
+
   const validation = updateProfileSchema.safeParse({
-    fullName: formData.get("fullName"),
+    fullName: getString("fullName"),
+    bio: getString("bio"),
+    contactEmail: getString("contactEmail"),
+    phone: getString("phone"),
+    externalLinks,
   });
 
   if (!validation.success) {
@@ -37,11 +53,16 @@ export async function updateProfileAction(
     };
   }
 
-  // Update only the authenticated user's full name
+  const { data: profileData } = validation;
+
   const { data, error } = await supabase
     .from("profiles")
     .update({
-      full_name: validation.data.fullName,
+      full_name: profileData.fullName,
+      bio: profileData.bio || null,
+      contact_email: profileData.contactEmail || null,
+      phone: profileData.phone || null,
+      external_links: profileData.externalLinks ?? [],
     })
     .eq("id", user.id)
     .select("id")
@@ -56,7 +77,6 @@ export async function updateProfileAction(
     };
   }
 
-  // Refresh the settings page and the locale layout
   revalidatePath(`/${locale}/settings`);
   revalidatePath(`/${locale}`, "layout");
 

@@ -3,11 +3,11 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { LoadingIndicator } from "@/components/loading";
+import UserIdentity from "@/components/user-identity";
 import { useRouter } from "next/navigation";
 import {
   Search,
   UserPlus,
-  UserRound,
   Shield,
   ShieldCheck,
   Trash2,
@@ -300,23 +300,13 @@ export default function ProjectMembersManager({
                 className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  {member.profile?.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={member.profile.avatar_url}
-                      alt=""
-                      className="size-11 shrink-0 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
-                      <UserRound size={20} />
-                    </div>
-                  )}
-
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">
-                      {displayName}
-                    </p>
+                    <UserIdentity
+                      userId={member.user_id}
+                      name={displayName}
+                      avatarUrl={member.profile?.avatar_url ?? null}
+                      size="md"
+                    />
                     <p
                       className={`mt-1 flex items-center gap-1 text-xs font-medium ${
                         member.role === "owner"
