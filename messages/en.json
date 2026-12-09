@@ -83,6 +83,28 @@
       "invalidCredentials": "The email or password is incorrect.",
       "registrationFailed": "We couldn't create your account. The email may already be registered.",
       "unexpected": "Something went wrong. Please try again."
+    },
+    "forgotPassword": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "description": "Enter your email address. If an account exists, we'll send you a password reset link.",
+      "submit": "Send reset link",
+      "emailSent": "If an account exists with this email, you will receive a password reset link shortly. Please check your inbox.",
+      "backToLogin": "Back to login",
+      "errors": {
+        "invalidInput": "Please enter a valid email address.",
+        "unexpected": "Something went wrong. Please try again."
+      }
+    },
+    "resetPassword": {
+      "title": "Create a new password",
+      "description": "Choose a strong new password for your account.",
+      "submit": "Update password",
+      "errors": {
+        "invalidInput": "Please check your password and confirmation. They must match and contain at least 8 characters.",
+        "updateFailed": "Your password could not be updated. The reset link may have expired. Request a new one and try again.",
+        "unexpected": "Something went wrong. Please try again."
+      }
     }
   },
   "dashboard": {
