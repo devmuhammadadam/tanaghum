@@ -191,6 +191,24 @@ export function NotificationBell({ userId, locale }: NotificationBellProps) {
     markAsRead(notification);
     setIsOpen(false);
 
+    if (
+      notification.type === "project_join_request_rejected" &&
+      notification.project_id
+    ) {
+      router.push(`/projects/${notification.project_id}`);
+      return;
+    }
+
+    if (
+      notification.type === "project_join_request_received" &&
+      notification.project_id
+    ) {
+      router.push(
+        `/dashboard/projects/${notification.project_id}?section=requests`,
+      );
+      return;
+    }
+
     if (notification.project_id && notification.task_id) {
       router.push(
         `/dashboard/projects/${notification.project_id}?task=${notification.task_id}`,
