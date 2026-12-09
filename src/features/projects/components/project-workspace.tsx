@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   FolderKanban,
   LayoutDashboard,
@@ -9,6 +10,7 @@ import {
   PanelLeftOpen,
   Settings,
   Users,
+  UserPlus,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import LeaveProjectDialog from "./leave-project-dialog";
@@ -20,6 +22,9 @@ type ProjectWorkspaceProps = {
   overviewContent: ReactNode;
   tasksContent: ReactNode;
   membersContent: ReactNode;
+  requestsContent?: ReactNode;
+  pendingJoinRequestsCount?: number;
+  canManageJoinRequests?: boolean;
   settingsContent?: ReactNode;
   canManageSettings?: boolean;
   canLeaveProject?: boolean;
@@ -31,15 +36,25 @@ export default function ProjectWorkspace({
   overviewContent,
   tasksContent,
   membersContent,
+  requestsContent,
+  pendingJoinRequestsCount = 0,
+  canManageJoinRequests = false,
   settingsContent,
   canManageSettings = false,
   canLeaveProject = false,
 }: ProjectWorkspaceProps) {
   const t = useTranslations("projects.details");
+  const searchParams = useSearchParams();
+
+  const requestedSection = searchParams.get("section");
 
   const [activeSection, setActiveSection] = useState<
-    "overview" | "tasks" | "members" | "settings"
-  >("tasks");
+    "overview" | "tasks" | "members" | "requests" | "settings"
+  >(
+    canManageJoinRequests && requestedSection === "requests"
+      ? "requests"
+      : "tasks",
+  );
 
   const isMobile = useSyncExternalStore(
     (callback) => {
@@ -149,6 +164,38 @@ export default function ProjectWorkspace({
             )}
           </button>
 
+          {canManageJoinRequests && (
+            <button
+              type="button"
+              onClick={() => setActiveSection("requests")}
+              aria-pressed={activeSection === "requests"}
+              title={t("workspaceRequests")}
+              className={`flex w-full rounded-xl font-medium transition ${
+                isCollapsed
+                  ? "h-10 items-center justify-center px-2"
+                  : "min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-xs leading-tight sm:min-h-11 sm:flex-row sm:justify-start sm:gap-3 sm:px-2 sm:py-0 sm:text-sm"
+              } ${
+                activeSection === "requests"
+                  ? "bg-[var(--primary-soft)] text-[var(--primary)]"
+                  : "text-[var(--muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <UserPlus size={isCollapsed ? 17 : 19} className="shrink-0" />
+              {!isCollapsed && (
+                <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 sm:justify-start">
+                  <span className="whitespace-normal break-words">
+                    {t("workspaceRequests")}
+                  </span>
+                  {pendingJoinRequestsCount > 0 && (
+                    <span className="rounded-full bg-[var(--primary)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      {pendingJoinRequestsCount}
+                    </span>
+                  )}
+                </span>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setActiveSection("members")}
@@ -257,6 +304,15 @@ export default function ProjectWorkspace({
         >
           {membersContent}
         </div>
+
+        {canManageJoinRequests && (
+          <div
+            hidden={activeSection !== "requests"}
+            className="mx-auto w-full max-w-5xl"
+          >
+            {requestsContent}
+          </div>
+        )}
 
         {canManageSettings && (
           <div
