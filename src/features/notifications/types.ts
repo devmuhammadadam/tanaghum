@@ -2,6 +2,8 @@ export const notificationTypes = [
   "project_member_added",
   "project_member_removed",
   "project_member_role_changed",
+  "project_join_request_received",
+  "project_join_request_rejected",
   "task_assigned",
   "task_unassigned",
   "task_status_changed",
