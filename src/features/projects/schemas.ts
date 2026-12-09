@@ -26,6 +26,15 @@ export const projectMemberSchema = z.object({
   userId: z.string().uuid("invalidInput"),
 });
 
+export const projectJoinRequestSchema = z.object({
+  projectId: z.string().uuid("invalidInput"),
+});
+
+export const projectJoinRequestIdSchema = z.object({
+  projectId: z.string().uuid("invalidInput"),
+  requestId: z.string().uuid("invalidInput"),
+});
+
 export const updateProjectMemberRoleSchema = projectMemberSchema.extend({
   role: z.enum(["owner", "admin", "member"]),
 });
