@@ -16,7 +16,6 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { AppearanceControls } from "@/components/appearance-controls";
 import { signOutAction } from "@/lib/auth/actions";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
-import { GlobalSearch } from "@/features/search/components/global-search";
 
 type SiteHeaderProps = {
   locale: "en" | "ar";
@@ -180,13 +179,6 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
             </>
           )}
         </div>
-
-        {(pathname === "/" || pathname === "/dashboard") && (
-          <GlobalSearch
-            locale={locale}
-            currentUserId={currentUser?.id ?? null}
-          />
-        )}
 
         {/* Controls and account actions */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 sm:gap-3 md:order-3">

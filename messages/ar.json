@@ -498,17 +498,5 @@
     "joinRequestSubmitFailed": "تعذر إرسال طلب الانضمام. حاول مرة أخرى.",
     "joinRequestCanceled": "تم إلغاء طلب الانضمام.",
     "joinRequestCancelFailed": "تعذر إلغاء طلب الانضمام. حاول مرة أخرى."
-  },
-  "search": {
-    "placeholder": "ابحث عن المستخدمين والمشاريع...",
-    "hint": "اكتب حرفين على الأقل",
-    "users": "المستخدمون",
-    "projects": "المشاريع",
-    "searching": "جارٍ البحث...",
-    "noResults": "لا توجد نتائج.",
-    "noDescription": "لا يوجد وصف للمشروع.",
-    "searchFailed": "تعذر إجراء البحث. حاول مرة أخرى.",
-    "clear": "مسح البحث",
-    "results": "نتائج البحث"
   }
 }
