@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { FolderKanban, Lock, Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import ProjectRoleIndicator from "./project-role-indicator";
 import type { Project } from "../types";
 
 type ProjectListProps = {
@@ -75,10 +76,14 @@ export default function ProjectList({ projects }: ProjectListProps) {
                   }).format(new Date(project.updated_at)),
                 })}
               </p>
-
-              <span className="text-xs font-medium text-[var(--muted)]">
-                {t(`details.roles.${project.role}`)}
-              </span>
+              <p className="text-xs text-[var(--muted)]">
+                <span className="text-[var(--muted)]">{t("yourRole")}: </span>
+                <ProjectRoleIndicator
+                  role={project.role}
+                  label={t(`details.roles.${project.role}`)}
+                  className="text-xs"
+                />
+              </p>
             </div>
           </div>
 
