@@ -175,10 +175,12 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
           )}
         </div>
 
-        <GlobalSearch
-          locale={locale}
-          currentUserId={currentUser?.id ?? null}
-        />
+        {(pathname === "/" || pathname === "/dashboard") && (
+          <GlobalSearch
+            locale={locale}
+            currentUserId={currentUser?.id ?? null}
+          />
+        )}
 
         {/* Controls and account actions */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 sm:gap-3 md:order-3">
