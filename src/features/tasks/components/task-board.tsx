@@ -5,9 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Check,
-  Circle,
-  CircleDashed,
+  CircleCheck,
+  Clock3,
   ClipboardList,
+  ListTodo,
   Pencil,
   Plus,
   Trash2,
@@ -75,11 +76,36 @@ const initialForm: FormState = {
 
 const columns: {
   status: TaskStatus;
-  icon: typeof Circle;
+  icon: typeof ListTodo;
+  accent: string;
+  soft: string;
+  text: string;
+  border: string;
 }[] = [
-  { status: "todo", icon: Circle },
-  { status: "in_progress", icon: CircleDashed },
-  { status: "done", icon: Check },
+  {
+    status: "todo",
+    icon: ListTodo,
+    accent: "bg-blue-500",
+    soft: "bg-blue-500/10",
+    text: "text-blue-600 dark:text-blue-400",
+    border: "border-blue-500/20",
+  },
+  {
+    status: "in_progress",
+    icon: Clock3,
+    accent: "bg-amber-500",
+    soft: "bg-amber-500/10",
+    text: "text-amber-700 dark:text-amber-400",
+    border: "border-amber-500/20",
+  },
+  {
+    status: "done",
+    icon: CircleCheck,
+    accent: "bg-emerald-600",
+    soft: "bg-emerald-500/10",
+    text: "text-emerald-700 dark:text-emerald-400",
+    border: "border-emerald-500/20",
+  },
 ];
 
 export default function TaskBoard({
@@ -695,7 +721,7 @@ export default function TaskBoard({
           className="w-full overflow-x-auto overflow-y-hidden pb-3 [transform:scaleY(-1)] [scrollbar-color:var(--primary)_var(--surface-secondary)] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-[var(--surface-secondary)] [&::-webkit-scrollbar-thumb]:bg-[var(--primary)] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[var(--surface-secondary)] [&::-webkit-scrollbar-thumb:hover]:bg-[var(--primary-hover)]"
         >
           <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4 [transform:scaleY(-1)]">
-        {columns.map(({ status, icon: StatusIcon }) => {
+        {columns.map(({ status, icon: StatusIcon, accent, soft, text, border }) => {
           const columnTasks = optimisticTasks.filter(
             (task) => task.status === status,
           );
@@ -703,15 +729,28 @@ export default function TaskBoard({
           return (
             <section
               key={status}
-              className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)] p-3 sm:p-4"
+              className={`relative min-w-0 overflow-hidden rounded-2xl border ${border} bg-[var(--surface-secondary)] p-3 pt-4 sm:p-4 sm:pt-5`}
             >
+              <div
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-1 ${accent}`}
+              />
+
               <div className="mb-4 flex items-center justify-between gap-3 px-1">
-                <div className="flex items-center gap-2">
-                  <StatusIcon size={18} className="text-[var(--primary)]" />
-                  <h3 className="font-semibold">{t(`statuses.${status}`)}</h3>
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${soft} ${text}`}
+                  >
+                    <StatusIcon size={19} strokeWidth={2.2} />
+                  </span>
+                  <h3 className={`font-semibold ${text}`}>
+                    {t(`statuses.${status}`)}
+                  </h3>
                 </div>
 
-                <span className="rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)]">
+                <span
+                  className={`rounded-full border ${border} ${soft} px-2.5 py-1 text-xs font-bold tabular-nums ${text}`}
+                >
                   {columnTasks.length}
                 </span>
               </div>
