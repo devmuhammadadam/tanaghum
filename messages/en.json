@@ -264,7 +264,8 @@
     "confirmLeaveButton": "Leave project",
     "leaving": "Leaving project...",
     "projectLeft": "You have left the project successfully.",
-    "projectLeaveFailed": "Unable to leave this project. Check your permissions and try again."
+    "projectLeaveFailed": "Unable to leave this project. Check your permissions and try again.",
+    "yourRole": "Your role"
   },
   "tasks": {
     "eyebrow": "WORK MANAGEMENT",
