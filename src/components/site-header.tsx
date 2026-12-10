@@ -16,6 +16,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { AppearanceControls } from "@/components/appearance-controls";
 import { signOutAction } from "@/lib/auth/actions";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { GlobalSearch } from "@/features/search/components/global-search";
 
 type SiteHeaderProps = {
   locale: "en" | "ar";
@@ -123,7 +124,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 py-2 backdrop-blur-xl sm:py-3">
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex min-h-[4.5rem] w-[min(100%-2.5rem,1180px)] items-center justify-between gap-3 max-[600px]:w-[calc(100%-1.25rem)] sm:gap-4"
+        className="mx-auto flex min-h-[4.5rem] w-[min(100%-2.5rem,1180px)] flex-wrap items-center justify-between gap-x-3 gap-y-2 max-[600px]:w-[calc(100%-1.25rem)] sm:gap-x-4"
       >
         {/* Logo */}
         <Link
@@ -158,7 +159,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
         </Link>
 
         {/* Desktop navigation: Dashboard only */}
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="hidden items-center gap-7 lg:order-2 lg:flex">
           {currentUser && (
             <>
               {!isDashboardRoute && (
@@ -174,8 +175,13 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
           )}
         </div>
 
+        <GlobalSearch
+          locale={locale}
+          currentUserId={currentUser?.id ?? null}
+        />
+
         {/* Controls and account actions */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="order-2 flex shrink-0 items-center gap-1.5 sm:gap-3 md:order-3">
           <AppearanceControls />
           {currentUser && (
             <NotificationBell userId={currentUser.id} locale={locale} />
