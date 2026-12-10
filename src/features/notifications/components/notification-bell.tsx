@@ -175,8 +175,6 @@ export function NotificationBell({ userId, locale }: NotificationBellProps) {
   }
 
   function deleteAllNotifications() {
-    if (!window.confirm(t("confirmDeleteAll"))) return;
-
     startTransition(async () => {
       const result = await deleteAllNotificationsAction();
 
@@ -191,37 +189,55 @@ export function NotificationBell({ userId, locale }: NotificationBellProps) {
     markAsRead(notification);
     setIsOpen(false);
 
-    if (
-      notification.type === "project_join_request_rejected" &&
-      notification.project_id
-    ) {
-      router.push(`/projects/${notification.project_id}`);
+    const { type, project_id, task_id } = notification;
+
+    if (!project_id) {
+      router.push("/dashboard");
       return;
     }
 
-    if (
-      notification.type === "project_join_request_received" &&
-      notification.project_id
-    ) {
-      router.push(
-        `/dashboard/projects/${notification.project_id}?section=requests`,
-      );
-      return;
-    }
+    switch (type) {
+      case "project_member_added":
+        router.push(`/dashboard/projects/${project_id}`);
+        return;
 
-    if (notification.project_id && notification.task_id) {
-      router.push(
-        `/dashboard/projects/${notification.project_id}?task=${notification.task_id}`,
-      );
-      return;
-    }
+      case "project_member_removed":
+      case "project_join_request_rejected":
+        router.push(`/projects/${project_id}`);
+        return;
 
-    if (notification.project_id) {
-      router.push(`/dashboard/projects/${notification.project_id}`);
-      return;
-    }
+      case "project_member_role_changed":
+        router.push(`/dashboard/projects/${project_id}?section=members`);
+        return;
 
-    router.push("/dashboard");
+      case "project_join_request_received":
+        router.push(`/dashboard/projects/${project_id}?section=requests`);
+        return;
+
+      case "task_assigned":
+      case "task_unassigned":
+      case "task_status_changed":
+      case "task_updated": {
+        const destination = task_id
+          ? `/dashboard/projects/${project_id}?task=${task_id}`
+          : `/dashboard/projects/${project_id}`;
+
+        window.location.assign(`/${locale}${destination}`);
+        return;
+      }
+
+      case "task_comment_created": {
+        const destination = task_id
+          ? `/dashboard/projects/${project_id}?task=${task_id}&focus=comments`
+          : `/dashboard/projects/${project_id}`;
+
+        window.location.assign(`/${locale}${destination}`);
+        return;
+      }
+
+      default:
+        router.push(`/dashboard/projects/${project_id}`);
+    }
   }
 
   return (
@@ -248,7 +264,7 @@ export function NotificationBell({ userId, locale }: NotificationBellProps) {
           id="notifications-panel"
           role="dialog"
           aria-label={t("title")}
-          className="absolute end-0 top-[calc(100%+0.75rem)] z-[60] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_45px_rgba(20,12,45,0.16)] sm:w-96"
+          className="absolute end-0 top-[calc(100%+0.75rem)] z-[60] w-[min(22rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_45px_rgba(20,12,45,0.16)] sm:w-96"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
@@ -287,7 +303,7 @@ export function NotificationBell({ userId, locale }: NotificationBellProps) {
             </div>
           </div>
 
-          <div className="max-h-[min(28rem,70vh)] overflow-y-auto">
+          <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain">
             {isLoading ? (
               <div className="flex min-h-32 items-center justify-center text-muted-foreground">
                 <LoaderCircle
