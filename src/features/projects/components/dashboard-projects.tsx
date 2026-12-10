@@ -1,11 +1,12 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FolderKanban } from "lucide-react";
 
 import CreateProjectForm from "./create-project-form";
 import ProjectList from "./project-list";
-import type { Project } from "../types";
+import type { Project, ProjectRole, ProjectVisibility } from "../types";
 
 export default function DashboardProjects({
   initialProjects,
@@ -13,6 +14,31 @@ export default function DashboardProjects({
   initialProjects: Project[];
 }) {
   const t = useTranslations("projects");
+
+  const [visibilityFilter, setVisibilityFilter] = useState<
+    ProjectVisibility | "all"
+  >("all");
+  const [roleFilter, setRoleFilter] = useState<ProjectRole | "all">("all");
+
+  const filteredProjects = useMemo(
+    () =>
+      initialProjects.filter((project) => {
+        const matchesVisibility =
+          visibilityFilter === "all" ||
+          project.visibility === visibilityFilter;
+
+        const matchesRole =
+          roleFilter === "all" || project.role === roleFilter;
+
+        return matchesVisibility && matchesRole;
+      }),
+    [initialProjects, visibilityFilter, roleFilter],
+  );
+
+  function resetFilters() {
+    setVisibilityFilter("all");
+    setRoleFilter("all");
+  }
 
   return (
     <section className="space-y-5">
@@ -25,14 +51,22 @@ export default function DashboardProjects({
           </h2>
 
           <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-            {initialProjects.length}
+            {filteredProjects.length}
           </span>
         </div>
 
         <CreateProjectForm />
       </div>
 
-      <ProjectList projects={initialProjects} />
+      <ProjectList
+        projects={filteredProjects}
+        hasProjects={initialProjects.length > 0}
+        visibilityFilter={visibilityFilter}
+        roleFilter={roleFilter}
+        onVisibilityFilterChange={setVisibilityFilter}
+        onRoleFilterChange={setRoleFilter}
+        onResetFilters={resetFilters}
+      />
     </section>
   );
 }
