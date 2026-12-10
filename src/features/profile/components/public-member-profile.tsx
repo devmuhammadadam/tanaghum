@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowUpRight,
-  CalendarDays,
   FolderKanban,
   Globe,
   Mail,
@@ -12,21 +11,24 @@ import {
 } from "lucide-react";
 
 import type { PublicMemberProfile } from "@/features/profile/types";
+import type { ProjectRole } from "@/features/projects/types";
+import ProjectCard from "@/components/project-card";
 
 type Props = {
   profile: PublicMemberProfile;
   internalProjectIds: string[];
+  visitorProjectRoles: Record<string, ProjectRole>;
 };
 
 export default async function PublicMemberProfileView({
   profile,
   internalProjectIds,
+  visitorProjectRoles,
 }: Props) {
   const locale = await getLocale();
   const t = await getTranslations("publicProfile");
 
   const fullName = profile.full_name?.trim() || t("unnamedMember");
-  const dateLocale = locale === "ar" ? "ar-EG" : "en";
   const projects = profile.projects ?? [];
 
   return (
@@ -136,59 +138,20 @@ export default async function PublicMemberProfileView({
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              {projects.map((project) => {
-                const createdAt = new Date(project.created_at);
-
-                return (
-                  <article
-                    key={project.id}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--primary)]"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                        <FolderKanban size={21} />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <h3 className="break-words font-bold">
-                          {project.name}
-                        </h3>
-
-                        {project.description && (
-                          <p className="mt-2 line-clamp-3 text-sm leading-7 text-[var(--muted)]">
-                            {project.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-                      <span className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                        <CalendarDays size={15} />
-                        {t("createdAt", {
-                          date: new Intl.DateTimeFormat(dateLocale, {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          }).format(createdAt),
-                        })}
-                      </span>
-
-                      <Link
-                        href={
-                          internalProjectIds.includes(project.id)
-                            ? `/${locale}/dashboard/projects/${project.id}`
-                            : `/${locale}/projects/${project.id}`
-                        }
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline"
-                      >
-                        {t("viewProject")}
-                        <ArrowUpRight size={15} />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
+              {projects.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  visibility="public"
+                  locale={locale}
+                  role={visitorProjectRoles[project.id]}
+                  href={
+                    internalProjectIds.includes(project.id)
+                      ? `/dashboard/projects/${project.id}`
+                      : `/projects/${project.id}`
+                  }
+                />
+              ))}
             </div>
           )}
         </section>

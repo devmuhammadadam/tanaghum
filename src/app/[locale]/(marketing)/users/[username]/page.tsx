@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import PublicMemberProfileView from "@/features/profile/components/public-member-profile";
 import type { PublicMemberProfile } from "@/features/profile/types";
+import type { ProjectRole } from "@/features/projects/types";
 import { createClient } from "@/lib/supabase/server";
 
 type Props = {
@@ -103,6 +104,7 @@ export default async function PublicMemberProfilePage({ params }: Props) {
   } = await supabase.auth.getUser();
 
   let internalProjectIds: string[] = [];
+  const visitorProjectRoles: Record<string, ProjectRole> = {};
 
   const projectIds = profile.projects.map((project) => project.id);
 
@@ -110,7 +112,7 @@ export default async function PublicMemberProfilePage({ params }: Props) {
     const [membershipsResult, projectsResult] = await Promise.all([
       supabase
         .from("project_members")
-        .select("project_id")
+        .select("project_id, role")
         .eq("user_id", user.id)
         .in("project_id", projectIds),
 
@@ -130,11 +132,14 @@ export default async function PublicMemberProfilePage({ params }: Props) {
 
       for (const membership of membershipsResult.data ?? []) {
         accessibleProjectIds.add(membership.project_id);
+        visitorProjectRoles[membership.project_id] =
+          membership.role as ProjectRole;
       }
 
       for (const project of projectsResult.data ?? []) {
         if (project.owner_id === user.id) {
           accessibleProjectIds.add(project.id);
+          visitorProjectRoles[project.id] = "owner";
         }
       }
 
@@ -146,6 +151,7 @@ export default async function PublicMemberProfilePage({ params }: Props) {
     <PublicMemberProfileView
       profile={profile}
       internalProjectIds={internalProjectIds}
+      visitorProjectRoles={visitorProjectRoles}
     />
   );
 }
