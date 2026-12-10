@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
 import {
-  FolderKanban,
-  LoaderCircle,
-  Search,
-  UserRound,
-  X,
-} from "lucide-react";
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import Image from "next/image";
+import { FolderKanban, LoaderCircle, Search, UserRound, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
@@ -31,10 +31,7 @@ type SearchProject = {
   description: string | null;
 };
 
-export function GlobalSearch({
-  locale,
-  currentUserId,
-}: GlobalSearchProps) {
+export function GlobalSearch({ locale, currentUserId }: GlobalSearchProps) {
   const t = useTranslations("search");
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -237,7 +234,7 @@ export function GlobalSearch({
         />
 
         <input
-          type="search"
+          type="text"
           value={query}
           onChange={(event) => handleQueryChange(event.target.value)}
           onFocus={() => {
@@ -351,7 +348,9 @@ export function GlobalSearch({
               {projects.length > 0 && (
                 <section
                   aria-label={t("projects")}
-                  className={users.length > 0 ? "mt-2 border-t border-border pt-2" : ""}
+                  className={
+                    users.length > 0 ? "mt-2 border-t border-border pt-2" : ""
+                  }
                 >
                   <h3 className="px-3 py-2 text-xs font-bold text-muted-foreground">
                     {t("projects")}
