@@ -11,6 +11,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import UserIdentity from "@/components/user-identity";
 import ProjectJoinRequestPanel from "@/features/projects/components/project-join-request-panel";
+import ProjectRoleIndicator from "@/features/projects/components/project-role-indicator";
 
 type Props = {
   params: Promise<{ projectId: string }>;
@@ -200,13 +201,21 @@ export default async function PublicProjectPage({ params }: Props) {
           <h2 className="text-lg font-bold">{t("owner")}</h2>
 
           <div className="mt-5">
-            <UserIdentity
-              userId={project.owner.id}
-              name={ownerName}
-              avatarUrl={project.owner.avatar_url}
-              username={project.owner.username}
-              size="lg"
-            />
+            <div className="flex items-center gap-2">
+              <UserIdentity
+                userId={project.owner.id}
+                name={ownerName}
+                avatarUrl={project.owner.avatar_url}
+                username={project.owner.username}
+                size="lg"
+              />
+              <ProjectRoleIndicator
+                role="owner"
+                label={t("owner")}
+                iconOnly
+                className="shrink-0"
+              />
+            </div>
           </div>
         </section>
 
