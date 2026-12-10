@@ -265,7 +265,14 @@
     "leaving": "Leaving project...",
     "projectLeft": "You have left the project successfully.",
     "projectLeaveFailed": "Unable to leave this project. Check your permissions and try again.",
-    "yourRole": "Your role"
+    "yourRole": "Your role",
+    "filters": "Filter projects",
+    "clearFilters": "Clear filters",
+    "all": "All",
+    "visibilityFilter": "Visibility",
+    "roleFilter": "Your project role",
+    "noFilteredProjectsTitle": "No matching projects",
+    "noFilteredProjectsDescription": "No projects match the current filters. Try changing your filters or clearing them."
   },
   "tasks": {
     "eyebrow": "WORK MANAGEMENT",
