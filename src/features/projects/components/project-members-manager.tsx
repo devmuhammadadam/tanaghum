@@ -29,6 +29,7 @@ type Member = {
   profile: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
   } | null;
 };
 
@@ -305,6 +306,7 @@ export default function ProjectMembersManager({
                       userId={member.user_id}
                       name={displayName}
                       avatarUrl={member.profile?.avatar_url ?? null}
+                      username={member.profile?.username ?? null}
                       size="md"
                     />
                     <p

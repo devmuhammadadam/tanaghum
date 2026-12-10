@@ -20,11 +20,13 @@ export type Task = {
   assignee: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
   } | null;
   creator: {
     user_id: string | null;
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
     isFormerMember: boolean;
   } | null;
 };

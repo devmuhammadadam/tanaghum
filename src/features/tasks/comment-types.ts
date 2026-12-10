@@ -8,6 +8,7 @@ export type TaskComment = {
   author: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
     isFormerMember: boolean;
   } | null;
 };

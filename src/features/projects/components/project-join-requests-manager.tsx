@@ -18,6 +18,7 @@ export type ProjectJoinRequest = {
   user_id: string;
   full_name: string | null;
   avatar_url: string | null;
+  username: string | null;
   requested_at: string;
 };
 
@@ -99,6 +100,7 @@ export default function ProjectJoinRequestsManager({
                     userId={request.user_id}
                     name={request.full_name?.trim() || t("unknownMember")}
                     avatarUrl={request.avatar_url}
+                    username={request.username}
                     size="md"
                   />
                 </div>

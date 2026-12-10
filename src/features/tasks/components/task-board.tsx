@@ -39,6 +39,7 @@ type Member = {
   profile: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
   } | null;
 };
 
@@ -313,6 +314,7 @@ export default function TaskBoard({
       ? {
           full_name: assigneeMember.profile.full_name,
           avatar_url: assigneeMember.profile.avatar_url,
+          username: assigneeMember.profile.username,
         }
       : null;
 
@@ -367,6 +369,7 @@ export default function TaskBoard({
               full_name: creatorMember.profile.full_name,
               user_id: currentUserId,
               avatar_url: creatorMember.profile.avatar_url,
+              username: creatorMember.profile.username,
               isFormerMember: false,
             }
           : null,
@@ -754,6 +757,7 @@ export default function TaskBoard({
                             members.find((member) => member.user_id === task.assignee_id)?.profile?.avatar_url ??
                             null
                           }
+                          username={task.assignee?.username ?? null}
                           size="xs"
                         />
                       ) : (

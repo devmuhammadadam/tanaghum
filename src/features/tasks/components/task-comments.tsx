@@ -24,6 +24,7 @@ type Props = {
   currentUserProfile: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
   } | null;
   currentRole: ProjectRole | null;
 };
@@ -257,6 +258,7 @@ export default function TaskComments({
                           (isOptimistic ? "..." : t("unknownMember"))
                         }
                         avatarUrl={comment.author?.avatar_url ?? null}
+                        username={comment.author?.username ?? null}
                         size="xs"
                       />
                       {comment.author?.isFormerMember && (

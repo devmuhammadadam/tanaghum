@@ -18,6 +18,7 @@ type Props = {
   currentUserProfile: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
   } | null;
   currentRole: ProjectRole | null;
   assigneeName: string;
@@ -123,6 +124,7 @@ export default function TaskDetailsDialog({
                     userId={task.assignee_id}
                     name={assigneeName}
                     avatarUrl={task.assignee?.avatar_url ?? null}
+                    username={task.assignee?.username ?? null}
                     size="sm"
                   />
                 ) : (
@@ -140,6 +142,7 @@ export default function TaskDetailsDialog({
                   userId={task.creator?.user_id ?? null}
                   name={task.creator?.full_name || t("unknownMember")}
                   avatarUrl={task.creator?.avatar_url ?? null}
+                  username={task.creator?.username ?? null}
                   size="sm"
                 />
                 {task.creator?.isFormerMember && (

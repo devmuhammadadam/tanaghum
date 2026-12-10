@@ -37,6 +37,7 @@ type ProjectMember = {
   profile: {
     full_name: string | null;
     avatar_url: string | null;
+    username: string | null;
   } | null;
 };
 
@@ -116,16 +117,48 @@ export default async function ProjectDetailsPage({
   }
 
   const members = (membersData ?? []) as unknown as ProjectMember[];
-  const currentMemberIds = new Set(
-    members.map((member) => member.user_id),
+
+  // Usernames are exposed through a scoped RPC, never direct profile selection.
+  const { data: usernamesData, error: usernamesError } = await supabase.rpc(
+    "get_project_member_usernames",
+    { p_project_id: projectId },
   );
 
-  const projectOwner = members.find(
+  if (usernamesError) {
+    console.error("Failed to load project member usernames:", {
+      message: usernamesError.message,
+      code: usernamesError.code,
+    });
+  }
+
+  const usernameMap = new Map<string, string>(
+    (usernamesData ?? []).map(
+      (row: { user_id: string; username: string | null }) =>
+        [row.user_id, row.username] as [string, string | null],
+    ),
+  );
+
+  const membersWithUsernames: ProjectMember[] = members.map((member) => ({
+    ...member,
+    profile: member.profile
+      ? {
+          ...member.profile,
+          username: usernameMap.get(member.user_id) ?? null,
+        }
+      : null,
+  }));
+
+  const currentMemberIds = new Set([
+    project.owner_id,
+    ...members.map((member) => member.user_id),
+  ]);
+
+  const projectOwner = membersWithUsernames.find(
     (member) => member.user_id === project.owner_id,
   );
 
   const currentMembership = user
-    ? members.find((member) => member.user_id === user.id) ?? null
+    ? membersWithUsernames.find((member) => member.user_id === user.id) ?? null
     : null;
 
   // The project owner is authoritative even if their membership row is absent.
@@ -257,7 +290,7 @@ export default async function ProjectDetailsPage({
 
   const tasks: Task[] = (tasksData ?? []).map((task) => {
     const assignee = task.assignee_id
-      ? members.find((member) => member.user_id === task.assignee_id)
+      ? membersWithUsernames.find((member) => member.user_id === task.assignee_id)
       : null;
 
     const creator = task.created_by
@@ -276,6 +309,7 @@ export default async function ProjectDetailsPage({
         ? {
             full_name: assignee.profile?.full_name ?? null,
             avatar_url: assignee.profile?.avatar_url ?? null,
+            username: assignee.profile?.username ?? null,
           }
         : null,
       creator: {
@@ -283,6 +317,9 @@ export default async function ProjectDetailsPage({
         full_name:
           creator?.full_name ?? historicalCreator?.full_name ?? null,
         avatar_url: creator?.avatar_url ?? null,
+        username:
+          usernameMap.get(creator?.id ?? historicalCreator?.user_id ?? "") ??
+          null,
         isFormerMember:
           (task.created_by !== null &&
             !currentMemberIds.has(task.created_by)) ||
@@ -402,6 +439,7 @@ export default async function ProjectDetailsPage({
             full_name:
               author?.full_name ?? historicalAuthor?.full_name ?? null,
             avatar_url: author?.avatar_url ?? null,
+            username: usernameMap.get(comment.user_id ?? "") ?? null,
             isFormerMember:
               (comment.user_id !== null &&
                 !currentMemberIds.has(comment.user_id)) ||
@@ -530,6 +568,7 @@ export default async function ProjectDetailsPage({
                       userId={project.owner_id}
                       name={projectOwner?.profile?.full_name || t("unknownOwner")}
                       avatarUrl={projectOwner?.profile?.avatar_url ?? null}
+                      username={projectOwner?.profile?.username ?? null}
                       size="md"
                     />
                   </div>
@@ -681,7 +720,7 @@ export default async function ProjectDetailsPage({
                   projectId={projectId}
                   tasks={tasks}
                   comments={comments}
-                  members={members}
+                  members={membersWithUsernames}
                   currentUserId={user?.id ?? null}
                   currentRole={currentMembership?.role ?? null}
                   initialSelectedTaskId={initialSelectedTaskId}
@@ -715,7 +754,7 @@ export default async function ProjectDetailsPage({
                 <ProjectMembersManager
                   projectId={projectId}
                   currentRole={currentMembership?.role ?? null}
-                  members={members}
+                  members={membersWithUsernames}
                 />
               )}
             </section>
