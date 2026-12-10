@@ -79,6 +79,12 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
     };
   }, []);
 
+  useEffect(() => {
+    setIsMenuOpen(false);
+    setIsAccountMenuOpen(false);
+    setIsMobileAccountMenuOpen(false);
+  }, [pathname]);
+
   const displayName = currentUser?.fullName || appearance("accountFallback");
 
   const initials =
