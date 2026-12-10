@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Check, Clock3, UserRound, X } from "lucide-react";
 
 import UserIdentity from "@/components/user-identity";
+import { createClient } from "@/lib/supabase/client";
 import { LoadingIndicator } from "@/components/loading";
 import {
   acceptProjectJoinRequestAction,
@@ -40,6 +41,30 @@ export default function ProjectJoinRequestsManager({
   const [isPending, startTransition] = useTransition();
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<MemberActionResult | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`project-join-requests:${projectId}`, {
+        config: { private: true },
+      })
+      .on(
+        "broadcast",
+        { event: "join_requests_changed" },
+        () => {
+          router.refresh();
+        },
+      )
+      .subscribe((status, error) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.error("Project join requests realtime error:", error);
+        }
+      });
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [projectId, router]);
 
   function handleAction(requestId: string, action: "accept" | "reject") {
     if (isPending) return;
