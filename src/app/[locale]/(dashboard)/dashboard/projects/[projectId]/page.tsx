@@ -3,12 +3,12 @@ import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   CalendarDays,
-  CheckCircle2,
-  CircleDashed,
+  CircleCheck,
   Clock3,
   FolderKanban,
   Globe,
   Lock,
+  ListTodo,
   Users,
 } from "lucide-react";
 
@@ -637,39 +637,64 @@ export default async function ProjectDetailsPage({
                 </p>
               ) : (
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
-                    <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-                      <CircleDashed size={17} />
-                      {t("todoTasks")}
+                  {/* Todo */}
+                  <div className="overflow-hidden rounded-2xl border border-blue-500/20 bg-[var(--surface-secondary)]">
+                    <div className="h-1 bg-blue-500" />
+                    <div className="p-4">
+                      <div className="flex items-center gap-2 text-sm font-medium text-blue-500">
+                        <span className="flex size-8 items-center justify-center rounded-full bg-blue-500/10">
+                          <ListTodo size={17} />
+                        </span>
+                        {t("todoTasks")}
+                      </div>
+
+                      <p className="mt-3 text-2xl font-bold text-blue-500">
+                        {taskStats.todo}
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {tasksT("statuses.todo")}
+                      </p>
                     </div>
-                    <p className="mt-3 text-2xl font-bold">{taskStats.todo}</p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
-                      {tasksT("statuses.todo")}
-                    </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
-                    <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-                      <Clock3 size={17} />
-                      {t("inProgressTasks")}
+                  {/* In Progress */}
+                  <div className="overflow-hidden rounded-2xl border border-amber-500/20 bg-[var(--surface-secondary)]">
+                    <div className="h-1 bg-amber-500" />
+                    <div className="p-4">
+                      <div className="flex items-center gap-2 text-sm font-medium text-amber-500">
+                        <span className="flex size-8 items-center justify-center rounded-full bg-amber-500/10">
+                          <Clock3 size={17} />
+                        </span>
+                        {t("inProgressTasks")}
+                      </div>
+
+                      <p className="mt-3 text-2xl font-bold text-amber-500">
+                        {taskStats.inProgress}
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {tasksT("statuses.in_progress")}
+                      </p>
                     </div>
-                    <p className="mt-3 text-2xl font-bold">
-                      {taskStats.inProgress}
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
-                      {tasksT("statuses.in_progress")}
-                    </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[var(--surface-secondary)] p-4">
-                    <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-                      <CheckCircle2 size={17} />
-                      {t("doneTasks")}
+                  {/* Done */}
+                  <div className="overflow-hidden rounded-2xl border border-green-500/20 bg-[var(--surface-secondary)]">
+                    <div className="h-1 bg-green-500" />
+                    <div className="p-4">
+                      <div className="flex items-center gap-2 text-sm font-medium text-green-500">
+                        <span className="flex size-8 items-center justify-center rounded-full bg-green-500/10">
+                          <CircleCheck size={17} />
+                        </span>
+                        {t("doneTasks")}
+                      </div>
+
+                      <p className="mt-3 text-2xl font-bold text-green-500">
+                        {taskStats.done}
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {tasksT("statuses.done")}
+                      </p>
                     </div>
-                    <p className="mt-3 text-2xl font-bold">{taskStats.done}</p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
-                      {tasksT("statuses.done")}
-                    </p>
                   </div>
                 </div>
               )}
@@ -688,7 +713,10 @@ export default async function ProjectDetailsPage({
                 <div>
                   <p className="section-eyebrow">{t("teamOverview")}</p>
                   <h2 className="mt-1 text-xl font-bold">
-                    {t("membersTitle")}
+                    {t("membersTitle")}:{" "}
+                    <span className="font-bold text-[var(--foreground)]">
+                      {members.length}
+                    </span>
                   </h2>
                 </div>
               </div>
@@ -733,11 +761,6 @@ export default async function ProjectDetailsPage({
                   </div>
                 </div>
               )}
-
-              <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4 text-sm">
-                <span className="text-[var(--muted)]">{t("teamMembers")}</span>
-                <span className="font-bold">{members.length}</span>
-              </div>
             </div>
           </section>
         }
