@@ -84,16 +84,22 @@ export default async function LocaleLayout({
 
   let currentUser: {
     id: string;
+    username: string | null;
     fullName: string | null;
     avatarUrl: string | null;
   } | null = null;
 
   if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, avatar_url")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile, error: profileError } = await supabase.rpc(
+      "get_my_profile_settings_with_username",
+    );
+
+    if (profileError) {
+      console.error("Failed to load current user profile:", {
+        code: profileError.code,
+        message: profileError.message,
+      });
+    }
 
     const metadataName = user.user_metadata?.full_name;
     const metadataAvatar = user.user_metadata?.avatar_url;
@@ -101,6 +107,9 @@ export default async function LocaleLayout({
     const fullName =
       profile?.full_name ??
       (typeof metadataName === "string" ? metadataName : null);
+
+    const username =
+      typeof profile?.username === "string" ? profile.username : null;
 
     const rawAvatar =
       profile?.avatar_url ??
@@ -122,6 +131,7 @@ export default async function LocaleLayout({
 
     currentUser = {
       id: user.id,
+      username,
       fullName,
       avatarUrl,
     };

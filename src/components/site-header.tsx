@@ -21,6 +21,7 @@ type SiteHeaderProps = {
   locale: "en" | "ar";
   currentUser: {
     id: string;
+    username: string | null;
     fullName: string | null;
     avatarUrl: string | null;
   } | null;
@@ -201,19 +202,21 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                   role="menu"
                   className="absolute end-0 top-[calc(100%+0.75rem)] z-50 w-56 rounded-2xl border border-border bg-surface p-2 shadow-[0_18px_45px_rgba(20,12,45,0.15)] animate-[mobile-menu-enter_160ms_ease-out]"
                 >
-                  <Link
-                    href={`/users/${currentUser.id}`}
-                    role="menuitem"
-                    onClick={() => setIsAccountMenuOpen(false)}
-                    className={mobileLinkClass}
-                  >
-                    <UserRound
-                      size={19}
-                      className="shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{profile("publicPage")}</span>
-                  </Link>
+                  {currentUser.username && (
+                    <Link
+                      href={`/users/${currentUser.username}`}
+                      role="menuitem"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className={mobileLinkClass}
+                    >
+                      <UserRound
+                        size={19}
+                        className="shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span>{profile("publicPage")}</span>
+                    </Link>
+                  )}
 
                   <Link
                     href="/settings"
@@ -327,18 +330,20 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                           id="mobile-account-menu"
                           className="ms-3 mt-1 space-y-1 border-s border-border ps-3"
                         >
-                          <Link
-                            href={`/users/${currentUser.id}`}
-                            onClick={closeMenu}
-                            className={mobileLinkClass}
-                          >
-                            <UserRound
-                              size={19}
-                              className="shrink-0 text-primary"
-                              aria-hidden="true"
-                            />
-                            <span>{profile("publicPage")}</span>
-                          </Link>
+                          {currentUser.username && (
+                            <Link
+                              href={`/users/${currentUser.username}`}
+                              onClick={closeMenu}
+                              className={mobileLinkClass}
+                            >
+                              <UserRound
+                                size={19}
+                                className="shrink-0 text-primary"
+                                aria-hidden="true"
+                              />
+                              <span>{profile("publicPage")}</span>
+                            </Link>
+                          )}
 
                           <Link
                             href="/settings"

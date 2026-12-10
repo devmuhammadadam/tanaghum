@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 
 type UserIdentityProps = {
   userId: string | null;
+  username?: string | null;
   name: string;
   avatarUrl: string | null;
   size?: "xs" | "sm" | "md" | "lg";
@@ -23,7 +24,7 @@ const sizes = {
 };
 
 export default function UserIdentity({
-  userId,
+  username = null,
   name,
   avatarUrl,
   size = "sm",
@@ -64,10 +65,10 @@ export default function UserIdentity({
 
   const layoutClass = `inline-flex min-w-0 max-w-full items-center gap-2 ${className}`;
 
-  if (link && userId) {
+  if (link && username) {
     return (
       <Link
-        href={`/users/${userId}`}
+        href={`/users/${username}`}
         aria-label={name}
         className={`${layoutClass} rounded-md transition-colors hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary`}
       >
