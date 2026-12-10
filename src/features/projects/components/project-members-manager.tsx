@@ -4,14 +4,9 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { LoadingIndicator } from "@/components/loading";
 import UserIdentity from "@/components/user-identity";
+import ProjectRoleIndicator from "./project-role-indicator";
 import { useRouter } from "next/navigation";
-import {
-  Search,
-  UserPlus,
-  Shield,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { Search, UserPlus, Trash2, Shield } from "lucide-react";
 
 import {
   addProjectMemberAction,
@@ -59,8 +54,9 @@ export default function ProjectMembersManager({
   const [feedback, setFeedback] = useState<MemberActionResult | null>(null);
   const [ownershipTransferTarget, setOwnershipTransferTarget] =
     useState<Member | null>(null);
-  const [memberRemovalTarget, setMemberRemovalTarget] =
-    useState<Member | null>(null);
+  const [memberRemovalTarget, setMemberRemovalTarget] = useState<Member | null>(
+    null,
+  );
 
   const canManage = currentRole === "owner" || currentRole === "admin";
   const isOwner = currentRole === "owner";
@@ -78,10 +74,7 @@ export default function ProjectMembersManager({
       return roleDifference;
     }
 
-    return (
-      new Date(a.created_at).getTime() -
-      new Date(b.created_at).getTime()
-    );
+    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
   });
 
   function runAction(action: () => Promise<MemberActionResult>) {
@@ -135,10 +128,7 @@ export default function ProjectMembersManager({
     setFeedback(null);
 
     startTransition(async () => {
-      const result = await removeProjectMemberAction(
-        projectId,
-        target.user_id,
-      );
+      const result = await removeProjectMemberAction(projectId, target.user_id);
 
       setFeedback(result);
 
@@ -309,19 +299,11 @@ export default function ProjectMembersManager({
                       username={member.profile?.username ?? null}
                       size="md"
                     />
-                    <p
-                      className={`mt-1 flex items-center gap-1 text-xs font-medium ${
-                        member.role === "owner"
-                          ? "text-[var(--primary)]"
-                          : member.role === "admin"
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-[var(--muted)]"
-                      }`}
-                    >
-                      {member.role === "owner" && <Shield size={13} />}
-                      {member.role === "admin" && <ShieldCheck size={13} />}
-                      {t(`roles.${member.role}`)}
-                    </p>
+                    <ProjectRoleIndicator
+                      role={member.role}
+                      label={t(`roles.${member.role}`)}
+                      className="mt-1 text-xs"
+                    />
                   </div>
                 </div>
 
@@ -331,10 +313,7 @@ export default function ProjectMembersManager({
                       <select
                         value={member.role}
                         onChange={(event) =>
-                          changeRole(
-                            member,
-                            event.target.value as ProjectRole,
-                          )
+                          changeRole(member, event.target.value as ProjectRole)
                         }
                         disabled={isPending}
                         className="form-input min-w-28"
@@ -394,10 +373,7 @@ export default function ProjectMembersManager({
               <Trash2 size={24} />
             </div>
 
-            <h2
-              id="member-removal-title"
-              className="text-lg font-bold"
-            >
+            <h2 id="member-removal-title" className="text-lg font-bold">
               {t("confirmRemoveMemberTitle")}
             </h2>
 
@@ -407,8 +383,7 @@ export default function ProjectMembersManager({
             >
               {t("confirmRemove", {
                 name:
-                  memberRemovalTarget.profile?.full_name ||
-                  t("unknownMember"),
+                  memberRemovalTarget.profile?.full_name || t("unknownMember"),
               })}
             </p>
 
@@ -460,10 +435,7 @@ export default function ProjectMembersManager({
               <Shield size={24} />
             </div>
 
-            <h2
-              id="ownership-transfer-title"
-              className="text-lg font-bold"
-            >
+            <h2 id="ownership-transfer-title" className="text-lg font-bold">
               {t("confirmTransferOwnershipTitle")}
             </h2>
 
