@@ -7,11 +7,13 @@ import { createClient } from "@/lib/supabase/server";
 
 type Props = {
   params: Promise<{
-    userId: string;
+    username: string;
   }>;
 };
 
-const userIdSchema = z.string().uuid();
+const usernameSchema = z.string().regex(
+  /^[a-z0-9][a-z0-9_]{1,18}[a-z0-9]$/,
+);
 
 function parsePublicProfile(value: unknown): PublicMemberProfile | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -22,6 +24,7 @@ function parsePublicProfile(value: unknown): PublicMemberProfile | null {
 
   if (
     typeof profile.id !== "string" ||
+    typeof profile.username !== "string" ||
     !(profile.full_name === null || typeof profile.full_name === "string") ||
     !(profile.avatar_url === null || typeof profile.avatar_url === "string") ||
     !(profile.bio === null || typeof profile.bio === "string") ||
@@ -60,17 +63,20 @@ function parsePublicProfile(value: unknown): PublicMemberProfile | null {
 }
 
 export default async function PublicMemberProfilePage({ params }: Props) {
-  const { userId } = await params;
+  const { username } = await params;
 
-  if (!userIdSchema.safeParse(userId).success) {
+  if (!usernameSchema.safeParse(username).success) {
     notFound();
   }
 
   const supabase = await createClient();
 
-  const { data, error } = await supabase.rpc("get_public_member_profile", {
-    p_user_id: userId,
-  });
+  const { data, error } = await supabase.rpc(
+    "get_public_member_profile_by_username",
+    {
+      p_username: username,
+    },
+  );
 
   if (error) {
     console.error("Failed to load public member profile:", {

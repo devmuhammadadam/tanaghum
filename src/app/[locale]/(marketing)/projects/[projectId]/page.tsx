@@ -27,6 +27,7 @@ type PublicProject = {
     id: string;
     full_name: string | null;
     avatar_url: string | null;
+    username: string;
   };
 };
 
@@ -60,6 +61,8 @@ function parsePublicProject(value: unknown): PublicProject | null {
 
   if (
     typeof ownerData.id !== "string" ||
+    typeof ownerData.username !== "string" ||
+    !/^[a-z0-9][a-z0-9_]{1,18}[a-z0-9]$/.test(ownerData.username) ||
     !(ownerData.full_name === null || typeof ownerData.full_name === "string") ||
     !(ownerData.avatar_url === null || typeof ownerData.avatar_url === "string")
   ) {
@@ -201,6 +204,7 @@ export default async function PublicProjectPage({ params }: Props) {
               userId={project.owner.id}
               name={ownerName}
               avatarUrl={project.owner.avatar_url}
+              username={project.owner.username}
               size="lg"
             />
           </div>
