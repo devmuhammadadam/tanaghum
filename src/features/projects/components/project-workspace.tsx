@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   FolderKanban,
@@ -51,10 +51,20 @@ export default function ProjectWorkspace({
   const [activeSection, setActiveSection] = useState<
     "overview" | "tasks" | "members" | "requests" | "settings"
   >(
-    canManageJoinRequests && requestedSection === "requests"
-      ? "requests"
-      : "tasks",
+    requestedSection === "members"
+      ? "members"
+      : canManageJoinRequests && requestedSection === "requests"
+        ? "requests"
+        : "tasks",
   );
+
+  useEffect(() => {
+    if (requestedSection === "members") {
+      setActiveSection("members");
+    } else if (requestedSection === "requests" && canManageJoinRequests) {
+      setActiveSection("requests");
+    }
+  }, [requestedSection, canManageJoinRequests]);
 
   const isMobile = useSyncExternalStore(
     (callback) => {
