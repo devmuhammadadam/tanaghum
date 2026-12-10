@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
-import { updateProfileSchema } from "./schemas";
+import { updateProfileSchema, usernameSchema } from "./schemas";
 import type { ProfileActionState } from "./types";
 
 export async function updateProfileAction(
@@ -215,4 +215,103 @@ export async function removeAvatarAction(): Promise<ProfileActionState> {
   revalidatePath(`/${locale}`, "layout");
 
   return { status: "success", message: "updatedSuccessfully" };
+}
+
+
+export async function checkUsernameAvailabilityAction(
+  username: string,
+): Promise<"available" | "unavailable" | "invalid" | "error"> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return "error";
+  }
+
+  const validation = usernameSchema.safeParse(username);
+
+  if (!validation.success) {
+    return "invalid";
+  }
+
+  const { data, error } = await supabase.rpc(
+    "check_username_availability",
+    {
+      p_username: validation.data,
+    },
+  );
+
+  if (error) {
+    console.error("Username availability check failed:", error);
+    return "error";
+  }
+
+  return data === true ? "available" : "unavailable";
+}
+
+export async function updateUsernameAction(
+  username: string,
+): Promise<ProfileActionState> {
+  const locale = await getLocale();
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    redirect(`/${locale}/login`);
+  }
+
+  const validation = usernameSchema.safeParse(username);
+
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "usernameInvalidFormat",
+    };
+  }
+
+  const { error } = await supabase.rpc("update_my_username", {
+    p_username: validation.data,
+  });
+
+  if (error) {
+    const databaseMessage = error.message ?? "";
+
+    console.error("Username update failed:", {
+      code: error.code,
+      message: databaseMessage,
+    });
+
+    let message = "usernameUpdateFailed";
+
+    if (databaseMessage.includes("once every 7 days")) {
+      message = "usernameCooldownActive";
+    } else if (databaseMessage.includes("Username is already taken")) {
+      message = "usernameAlreadyTaken";
+    } else if (databaseMessage.includes("Username is reserved")) {
+      message = "usernameReserved";
+    } else if (databaseMessage.includes("Invalid username format")) {
+      message = "usernameInvalidFormat";
+    }
+
+    return {
+      status: "error",
+      message,
+    };
+  }
+
+  revalidatePath(`/${locale}/settings`);
+  revalidatePath(`/${locale}`, "layout");
+
+  return {
+    status: "success",
+    message: "usernameUpdatedSuccessfully",
+  };
 }

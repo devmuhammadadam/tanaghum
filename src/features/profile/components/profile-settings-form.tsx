@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useActionState } from "react";
+import { useState, useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { LoadingIndicator } from "@/components/loading";
 
-import { updateProfileAction } from "@/features/profile/actions";
+import {
+  updateProfileAction,
+  checkUsernameAvailabilityAction,
+  updateUsernameAction,
+} from "@/features/profile/actions";
 import AvatarUpload from "@/features/profile/components/avatar-upload";
 import type { ExternalLink } from "@/features/profile/types";
 
@@ -14,6 +18,8 @@ const initialState = {
 };
 
 type ProfileSettingsFormProps = {
+  username: string;
+  usernameChangedAt: string | null;
   fullName: string;
   email: string;
   avatarUrl: string | null;
@@ -24,6 +30,8 @@ type ProfileSettingsFormProps = {
 };
 
 export default function ProfileSettingsForm({
+  username: initialUsername,
+  usernameChangedAt,
   fullName,
   email,
   avatarUrl,
@@ -40,9 +48,86 @@ export default function ProfileSettingsForm({
     initialState,
   );
 
-  const [externalLinks, setExternalLinks] = useState<ExternalLink[]>(
-    initialExternalLinks,
-  );
+  const [externalLinks, setExternalLinks] =
+    useState<ExternalLink[]>(initialExternalLinks);
+
+  const [username, setUsername] = useState(initialUsername);
+  const [savedUsername, setSavedUsername] = useState(initialUsername);
+  const [usernameAvailability, setUsernameAvailability] = useState<
+    "idle" | "checking" | "available" | "unavailable" | "invalid" | "error"
+  >("idle");
+  const [usernamePending, setUsernamePending] = useState(false);
+  const [usernameMessage, setUsernameMessage] = useState("");
+
+  const nextUsernameChangeAt = usernameChangedAt
+    ? new Date(new Date(usernameChangedAt).getTime() + 7 * 24 * 60 * 60 * 1000)
+    : null;
+
+  const normalizedUsername = username.trim().toLowerCase();
+  const usernamePattern = /^[a-z0-9][a-z0-9_]{1,18}[a-z0-9]$/;
+  const usernameIsValid = usernamePattern.test(normalizedUsername);
+  const usernameChanged = normalizedUsername !== savedUsername;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    setUsernameMessage("");
+
+    if (!usernameChanged) {
+      setUsernameAvailability("idle");
+      return;
+    }
+
+    if (!usernameIsValid) {
+      setUsernameAvailability("invalid");
+      return;
+    }
+
+    setUsernameAvailability("checking");
+
+    const timeout = setTimeout(async () => {
+      const result = await checkUsernameAvailabilityAction(normalizedUsername);
+
+      if (!cancelled) {
+        setUsernameAvailability(result);
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [normalizedUsername, usernameChanged, usernameIsValid]);
+
+  async function handleUsernameSave() {
+    if (
+      !usernameChanged ||
+      !usernameIsValid ||
+      usernameAvailability !== "available" ||
+      usernamePending
+    ) {
+      return;
+    }
+
+    setUsernamePending(true);
+    setUsernameMessage("");
+
+    try {
+      const result = await updateUsernameAction(normalizedUsername);
+
+      setUsernameMessage(result.message);
+
+      if (result.status === "success") {
+        setSavedUsername(normalizedUsername);
+        setUsername(normalizedUsername);
+        setUsernameAvailability("idle");
+      }
+    } catch {
+      setUsernameMessage("usernameUpdateFailed");
+    } finally {
+      setUsernamePending(false);
+    }
+  }
 
   function updateExternalLink(index: number, url: string) {
     setExternalLinks((current) =>
@@ -95,6 +180,113 @@ export default function ProfileSettingsForm({
         </div>
 
         <div className="space-y-2">
+          <label htmlFor="bio" className="block text-sm font-semibold">
+            {t("bio")}
+          </label>
+          <textarea
+            id="bio"
+            name="bio"
+            defaultValue={bio ?? ""}
+            maxLength={500}
+            rows={4}
+            placeholder={t("bioPlaceholder")}
+            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--primary)]"
+          />
+          <p className="text-xs text-[var(--muted)]">{t("bioHint")}</p>
+        </div>
+
+        <div className="space-y-4 border-b border-[var(--border)] pb-6">
+          <div>
+            <h3 className="text-base font-bold">{t("username")}</h3>
+            <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
+              {t("usernameDescription")}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="username" className="block text-sm font-semibold">
+              {t("username")}
+            </label>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                minLength={3}
+                maxLength={20}
+                autoComplete="username"
+                spellCheck={false}
+                autoCapitalize="none"
+                aria-describedby="username-hint username-status"
+                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--primary)]"
+              />
+
+              <button
+                type="button"
+                onClick={handleUsernameSave}
+                disabled={
+                  !usernameChanged ||
+                  !usernameIsValid ||
+                  usernameAvailability !== "available" ||
+                  usernamePending
+                }
+                className="rounded-xl bg-[var(--primary)] px-5 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {usernamePending ? (
+                  <LoadingIndicator label={tl("saving")} size="sm" />
+                ) : (
+                  t("saveUsername")
+                )}
+              </button>
+            </div>
+
+            <p
+              id="username-hint"
+              className="text-xs leading-6 text-[var(--muted)]"
+            >
+              {t("usernameHint")}
+            </p>
+
+            {nextUsernameChangeAt &&
+              nextUsernameChangeAt.getTime() > Date.now() && (
+                <p className="text-xs leading-6 text-[var(--muted)]">
+                  {t("usernameNextChangeAt", {
+                    date: new Intl.DateTimeFormat(undefined, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }).format(nextUsernameChangeAt),
+                  })}
+                </p>
+              )}
+
+            <p
+              id="username-status"
+              role="status"
+              aria-live="polite"
+              className={`text-sm ${
+                usernameAvailability === "available"
+                  ? "text-green-600"
+                  : usernameAvailability === "unavailable" ||
+                      usernameAvailability === "invalid" ||
+                      usernameAvailability === "error"
+                    ? "text-red-600"
+                    : "text-[var(--muted)]"
+              }`}
+            >
+              {usernameMessage
+                ? t(usernameMessage)
+                : usernameAvailability === "idle"
+                  ? ""
+                  : t(
+                      `username${usernameAvailability.charAt(0).toUpperCase()}${usernameAvailability.slice(1)}`,
+                    )}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
           <label htmlFor="email" className="block text-sm font-semibold">
             {t("email")}
           </label>
@@ -112,28 +304,7 @@ export default function ProfileSettingsForm({
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="bio" className="block text-sm font-semibold">
-            {t("bio")}
-          </label>
-          <textarea
-            id="bio"
-            name="bio"
-            defaultValue={bio ?? ""}
-            maxLength={500}
-            rows={4}
-            placeholder={t("bioPlaceholder")}
-            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--primary)]"
-          />
-          <p className="text-xs text-[var(--muted)]">
-            {t("bioHint")}
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <label
-            htmlFor="contactEmail"
-            className="block text-sm font-semibold"
-          >
+          <label htmlFor="contactEmail" className="block text-sm font-semibold">
             {t("contactEmail")}
           </label>
           <input
@@ -146,9 +317,7 @@ export default function ProfileSettingsForm({
             placeholder={t("contactEmailPlaceholder")}
             className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 outline-none transition focus:border-[var(--primary)]"
           />
-          <p className="text-xs text-[var(--muted)]">
-            {t("contactEmailHint")}
-          </p>
+          <p className="text-xs text-[var(--muted)]">{t("contactEmailHint")}</p>
         </div>
 
         <div className="space-y-2">
@@ -178,16 +347,15 @@ export default function ProfileSettingsForm({
           <input
             type="hidden"
             name="externalLinks"
-            value={JSON.stringify(externalLinks.filter((link) => link.url.trim().length > 0))}
+            value={JSON.stringify(
+              externalLinks.filter((link) => link.url.trim().length > 0),
+            )}
           />
 
           {externalLinks.map((link, index) => (
             <div key={index} className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
-                <label
-                  htmlFor={`external-link-${index}`}
-                  className="sr-only"
-                >
+                <label htmlFor={`external-link-${index}`} className="sr-only">
                   {t("externalLinkNumber", { number: index + 1 })}
                 </label>
                 <input

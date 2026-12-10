@@ -18,6 +18,18 @@ const externalLinkSchema = z.object({
     ),
 });
 
+
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "usernameTooShort")
+  .max(20, "usernameTooLong")
+  .regex(
+    /^[a-z0-9][a-z0-9_]{1,18}[a-z0-9]$/,
+    "usernameInvalidFormat",
+  );
+
 export const updateProfileSchema = z.object({
   fullName: z.string().trim().min(1, "nameRequired").max(100, "nameTooLong"),
 

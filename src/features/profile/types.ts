@@ -4,6 +4,8 @@ export type ExternalLink = {
 
 export type MyProfileSettings = {
   id: string;
+  username: string;
+  username_changed_at: string | null;
   full_name: string | null;
   avatar_url: string | null;
   bio: string | null;
@@ -39,6 +41,7 @@ export type PublicMemberProject = {
 
 export type PublicMemberProfile = {
   id: string;
+  username: string;
   full_name: string | null;
   avatar_url: string | null;
   bio: string | null;

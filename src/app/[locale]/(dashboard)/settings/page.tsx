@@ -15,10 +15,14 @@ function parseProfileSettings(value: unknown): MyProfileSettings | null {
 
   if (
     typeof profile.id !== "string" ||
+    typeof profile.username !== "string" ||
     !(profile.full_name === null || typeof profile.full_name === "string") ||
     !(profile.avatar_url === null || typeof profile.avatar_url === "string") ||
     !(profile.bio === null || typeof profile.bio === "string") ||
-    !(profile.contact_email === null || typeof profile.contact_email === "string") ||
+    !(
+      profile.contact_email === null ||
+      typeof profile.contact_email === "string"
+    ) ||
     !(profile.phone === null || typeof profile.phone === "string") ||
     !Array.isArray(profile.external_links) ||
     !profile.external_links.every(
@@ -51,7 +55,7 @@ export default async function SettingsPage() {
   }
 
   const { data, error: profileError } = await supabase.rpc(
-    "get_my_profile_settings",
+    "get_my_profile_settings_with_username",
   );
 
   if (profileError) {
@@ -64,8 +68,7 @@ export default async function SettingsPage() {
     console.error("Invalid profile settings response.");
   }
 
-  const fullName =
-    profile?.full_name || user.user_metadata?.full_name || "";
+  const fullName = profile?.full_name || user.user_metadata?.full_name || "";
 
   const email = user.email ?? "";
 
@@ -84,6 +87,8 @@ export default async function SettingsPage() {
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
           <ProfileSettingsForm
+            username={profile?.username ?? ""}
+            usernameChangedAt={profile?.username_changed_at ?? null}
             fullName={fullName}
             email={email}
             avatarUrl={profile?.avatar_url ?? null}
