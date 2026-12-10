@@ -265,7 +265,14 @@
     "leaving": "جارٍ مغادرة المشروع...",
     "projectLeft": "غادرت المشروع بنجاح.",
     "projectLeaveFailed": "تعذرت مغادرة المشروع. تحقق من صلاحياتك ثم حاول مرة أخرى.",
-    "yourRole": "دورك"
+    "yourRole": "دورك",
+    "filters": "تصفية المشاريع",
+    "clearFilters": "إعادة تعيين الفلاتر",
+    "all": "الكل",
+    "visibilityFilter": "الخصوصية",
+    "roleFilter": "دورك في المشروع",
+    "noFilteredProjectsTitle": "لا توجد مشاريع مطابقة",
+    "noFilteredProjectsDescription": "لا توجد مشاريع تطابق خيارات التصفية الحالية. جرّب تغيير الفلاتر أو إعادة تعيينها."
   },
   "tasks": {
     "eyebrow": "إدارة العمل",
