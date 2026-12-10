@@ -182,6 +182,10 @@ export default function TaskBoard({
   const [taskPendingDelete, setTaskPendingDelete] =
     useState<Task | null>(null);
 
+  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | "all">("all");
+  const [assigneeFilter, setAssigneeFilter] = useState("all");
+  const [creatorFilter, setCreatorFilter] = useState("all");
+
   const [optimisticTasks, setOptimisticTasks] = useOptimistic(
     tasks,
     (currentTasks, update: OptimisticTaskUpdate): Task[] => {
@@ -230,6 +234,72 @@ export default function TaskBoard({
       ),
     [members, t],
   );
+
+  const creatorOptions = useMemo(() => {
+    const options = new Map<string, string>();
+
+    for (const task of optimisticTasks) {
+      const key = getCreatorFilterKey(task);
+      if (!key || options.has(key)) continue;
+
+      const userId = task.creator?.user_id ?? task.created_by;
+      const name =
+        task.creator?.full_name ||
+        memberNames.get(userId ?? "") ||
+        t("unknownMember");
+
+      const label = task.creator?.isFormerMember
+        ? `${name} (${t("formerMember")})`
+        : name;
+
+      options.set(key, label);
+    }
+
+    return Array.from(options, ([value, label]) => ({ value, label }));
+  }, [optimisticTasks, memberNames, t]);
+
+  const filteredTasks = useMemo(
+    () =>
+      optimisticTasks.filter((task) => {
+        const matchesPriority =
+          priorityFilter === "all" || task.priority === priorityFilter;
+
+        const matchesAssignee =
+          assigneeFilter === "all" ||
+          (assigneeFilter === "unassigned"
+            ? task.assignee_id === null
+            : task.assignee_id === assigneeFilter);
+
+        const matchesCreator =
+          creatorFilter === "all" ||
+          getCreatorFilterKey(task) === creatorFilter;
+
+        return matchesPriority && matchesAssignee && matchesCreator;
+      }),
+    [optimisticTasks, priorityFilter, assigneeFilter, creatorFilter],
+  );
+
+  const hasActiveFilters =
+    priorityFilter !== "all" ||
+    assigneeFilter !== "all" ||
+    creatorFilter !== "all";
+
+  function resetFilters() {
+    setPriorityFilter("all");
+    setAssigneeFilter("all");
+    setCreatorFilter("all");
+  }
+
+  function getCreatorFilterKey(task: Task): string | null {
+    const userId = task.creator?.user_id ?? task.created_by;
+
+    if (userId) return `user:${userId}`;
+    if (task.creator_history_id) {
+      return `history:${task.creator_history_id}`;
+    }
+
+    return null;
+  }
 
   function canChangeStatus(task: Task) {
     if (!currentRole) return false;
@@ -384,6 +454,7 @@ export default function TaskBoard({
         title: payload.title,
         description: payload.description || null,
         created_by: currentUserId,
+        creator_history_id: null,
         assignee_id: payload.assigneeId,
         status: "todo",
         priority: payload.priority,
@@ -560,6 +631,110 @@ export default function TaskBoard({
         </p>
       )}
 
+      <details className="group rounded-2xl border border-[var(--border)] bg-[var(--surface-secondary)]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold">{t("filters")}</h3>
+
+            {hasActiveFilters && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--primary)]/10 px-1.5 text-xs font-semibold text-[var(--primary)]">
+                {
+                  [
+                    priorityFilter !== "all",
+                    assigneeFilter !== "all",
+                    creatorFilter !== "all",
+                  ].filter(Boolean).length
+                }
+              </span>
+            )}
+          </div>
+
+          <svg
+            className="h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-180"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+
+        <div className="border-t border-[var(--border)] p-4">
+          <div className="mb-3 flex items-center justify-end">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-semibold text-[var(--primary)] transition hover:underline"
+              >
+                {t("clearFilters")}
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="block min-w-0">
+              <span className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                {t("priority")}
+              </span>
+              <select
+                value={priorityFilter}
+                onChange={(event) =>
+                  setPriorityFilter(event.target.value as TaskPriority | "all")
+                }
+                className="form-input block w-full min-w-0"
+              >
+                <option value="all">{t("all")}</option>
+                <option value="high">{t("priorities.high")}</option>
+                <option value="medium">{t("priorities.medium")}</option>
+                <option value="low">{t("priorities.low")}</option>
+              </select>
+            </label>
+
+            <label className="block min-w-0">
+              <span className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                {t("assignee")}
+              </span>
+              <select
+                value={assigneeFilter}
+                onChange={(event) => setAssigneeFilter(event.target.value)}
+                className="form-input block w-full min-w-0"
+              >
+                <option value="all">{t("all")}</option>
+                <option value="unassigned">{t("unassigned")}</option>
+                {members.map((member) => (
+                  <option key={member.user_id} value={member.user_id}>
+                    {member.profile?.full_name || t("unknownMember")}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block min-w-0">
+              <span className="mb-1.5 block text-xs font-medium text-[var(--muted)]">
+                {t("details.creator")}
+              </span>
+              <select
+                value={creatorFilter}
+                onChange={(event) => setCreatorFilter(event.target.value)}
+                className="form-input block w-full min-w-0"
+              >
+                <option value="all">{t("all")}</option>
+                {creatorOptions.map((creator) => (
+                  <option key={creator.value} value={creator.value}>
+                    {creator.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      </details>
+
       {formVisible && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
@@ -722,7 +897,7 @@ export default function TaskBoard({
         >
           <div className="grid w-full min-w-[51rem] grid-flow-col auto-cols-fr items-start gap-4 [transform:scaleY(-1)]">
         {columns.map(({ status, icon: StatusIcon, accent, soft, text, border }) => {
-          const columnTasks = optimisticTasks.filter(
+          const columnTasks = filteredTasks.filter(
             (task) => task.status === status,
           );
 
@@ -887,7 +1062,7 @@ export default function TaskBoard({
                       className="mx-auto text-[var(--muted)]"
                     />
                     <p className="mt-2 text-xs text-[var(--muted)]">
-                      {t("emptyColumn")}
+                      {t(hasActiveFilters ? "noFilteredTasks" : "emptyColumn")}
                     </p>
                   </div>
                 )}

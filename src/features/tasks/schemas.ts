@@ -12,6 +12,7 @@ export type Task = {
   title: string;
   description: string | null;
   created_by: string | null;
+  creator_history_id: string | null;
   assignee_id: string | null;
   status: TaskStatus;
   priority: TaskPriority;

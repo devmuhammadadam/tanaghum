@@ -348,7 +348,11 @@
       "createdAt": "Created at",
       "noDescription": "No description provided.",
       "assigneeLabel": "Assigned to:"
-    }
+    },
+    "filters": "Filter tasks",
+    "all": "All",
+    "clearFilters": "Clear filters",
+    "noFilteredTasks": "No tasks match these filters in this column."
   },
   "notifications": {
     "title": "Notifications",

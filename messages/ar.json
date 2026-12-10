@@ -348,7 +348,11 @@
       "createdAt": "تاريخ الإنشاء",
       "noDescription": "لا يوجد وصف لهذه المهمة.",
       "assigneeLabel": "المسؤول عنها:"
-    }
+    },
+    "filters": "تصفية المهام",
+    "all": "الكل",
+    "clearFilters": "إعادة تعيين الفلاتر",
+    "noFilteredTasks": "لا توجد مهام تطابق هذه الفلاتر في هذا العمود."
   },
   "notifications": {
     "title": "الإشعارات",
