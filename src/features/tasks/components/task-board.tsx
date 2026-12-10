@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Check,
@@ -169,6 +169,9 @@ export default function TaskBoard({
   }, [isRTL]);
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const requestedTaskId = searchParams.get("task");
+  const focusComments = searchParams.get("focus") === "comments";
   const [isPending, startTransition] = useTransition();
 
   const [isCreating, setIsCreating] = useState(false);
@@ -176,6 +179,10 @@ export default function TaskBoard({
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
     initialSelectedTaskId,
   );
+
+  useEffect(() => {
+    setSelectedTaskId(requestedTaskId);
+  }, [requestedTaskId, tasks]);
 
   const [form, setForm] = useState<FormState>(initialForm);
   const [feedback, setFeedback] = useState<TaskActionResult | null>(null);
@@ -1185,11 +1192,20 @@ export default function TaskBoard({
                 t("unknownMember")
               : t("unassigned")
           }
+          focusComments={focusComments}
           onClose={() => {
             setSelectedTaskId(null);
 
             if (initialSelectedTaskId) {
-              router.replace(pathname, { scroll: false });
+              const params = new URLSearchParams(searchParams.toString());
+              params.delete("task");
+              params.delete("focus");
+
+              const query = params.toString();
+              router.replace(
+                query ? `${pathname}?${query}` : pathname,
+                { scroll: false },
+              );
             }
           }}
         />
