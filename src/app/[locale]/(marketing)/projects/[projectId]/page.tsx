@@ -111,7 +111,7 @@ export default async function PublicProjectPage({ params }: Props) {
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError) {
+  if (authError && authError.name !== "AuthSessionMissingError") {
     console.error("Failed to verify visitor authentication:", authError);
     throw new Error("Failed to verify visitor authentication.");
   }
