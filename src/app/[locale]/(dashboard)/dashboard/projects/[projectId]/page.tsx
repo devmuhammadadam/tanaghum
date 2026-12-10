@@ -772,6 +772,7 @@ export default async function ProjectDetailsPage({
               </div>
             ) : (
               <TaskBoard
+                projectName={project.name}
                 projectId={projectId}
                 tasks={tasks}
                 comments={comments}

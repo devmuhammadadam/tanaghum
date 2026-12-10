@@ -1,5 +1,7 @@
 "use client";
 
+import { FolderKanban } from "lucide-react";
+
 import { useEffect, useRef } from "react";
 import { CalendarDays, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -11,6 +13,7 @@ import TaskComments from "./task-comments";
 import UserIdentity from "@/components/user-identity";
 
 type Props = {
+  projectName: string;
   projectId: string;
   task: Task;
   comments: TaskComment[];
@@ -27,6 +30,7 @@ type Props = {
 };
 
 export default function TaskDetailsDialog({
+  projectName,
   projectId,
   task,
   comments,
@@ -79,8 +83,20 @@ export default function TaskDetailsDialog({
         aria-labelledby="task-details-title"
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
       >
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-          <h2 className="font-bold">{t("details.title")}</h2>
+        <header className="relative flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="font-bold">{t("details.title")}</h2>
+          </div>
+          <div className="pointer-events-none absolute left-1/2 flex max-w-[55%] -translate-x-1/2 items-center justify-center gap-2">
+            <FolderKanban
+              size={18}
+              className="shrink-0 text-[var(--primary)]"
+              aria-hidden="true"
+            />
+            <p className="truncate text-center text-base font-bold text-[var(--foreground)]">
+              {projectName}
+            </p>
+          </div>
 
           <button
             type="button"

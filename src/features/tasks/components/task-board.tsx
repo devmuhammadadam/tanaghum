@@ -45,6 +45,7 @@ type Member = {
 };
 
 type Props = {
+  projectName: string;
   projectId: string;
   tasks: Task[];
   comments: TaskComment[];
@@ -109,6 +110,7 @@ const columns: {
 ];
 
 export default function TaskBoard({
+  projectName,
   projectId,
   tasks,
   comments,
@@ -1175,6 +1177,7 @@ export default function TaskBoard({
 
       {selectedTask && (
         <TaskDetailsDialog
+          projectName={projectName}
           projectId={projectId}
           task={selectedTask}
           comments={comments.filter(
