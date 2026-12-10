@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { CalendarDays, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -23,6 +23,7 @@ type Props = {
   currentRole: ProjectRole | null;
   assigneeName: string;
   onClose: () => void;
+  focusComments?: boolean;
 };
 
 export default function TaskDetailsDialog({
@@ -34,9 +35,11 @@ export default function TaskDetailsDialog({
   currentRole,
   assigneeName,
   onClose,
+  focusComments = false,
 }: Props) {
   const t = useTranslations("tasks");
   const locale = useLocale();
+  const commentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -46,6 +49,17 @@ export default function TaskDetailsDialog({
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
+
+  useEffect(() => {
+    if (!focusComments) return;
+
+    requestAnimationFrame(() => {
+      commentsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }, [focusComments, task.id]);
 
   const createdAt = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -167,14 +181,16 @@ export default function TaskDetailsDialog({
             </div>
           </div>
 
-          <TaskComments
-            projectId={projectId}
+          <div ref={commentsRef}>
+            <TaskComments
+              projectId={projectId}
             taskId={task.id}
             comments={comments}
             currentUserId={currentUserId}
             currentUserProfile={currentUserProfile}
-            currentRole={currentRole}
-          />
+              currentRole={currentRole}
+            />
+          </div>
         </div>
       </section>
     </div>
