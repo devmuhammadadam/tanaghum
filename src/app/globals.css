@@ -128,7 +128,8 @@ select:focus-visible {
 }
 
 button,
-a {
+a,
+select {
   cursor: pointer !important;
 }
 
