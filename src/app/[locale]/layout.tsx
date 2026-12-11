@@ -56,8 +56,8 @@ export async function generateMetadata({
     : "Where teams work in harmony";
 
   const image = isArabic
-    ? "/og/opengraph-image-ar.jpeg"
-    : "/og/opengraph-image-en.jpeg";
+    ? "/og/opengraph-image-ar.png"
+    : "/og/opengraph-image-en.png";
 
   return {
     title: {
