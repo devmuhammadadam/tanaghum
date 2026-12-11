@@ -28,9 +28,8 @@ export default async function RegisterPage() {
     redirect(`/${locale}/dashboard`);
   }
 
-
   return (
-    <main className="flex min-h-screen items-center justify-center px-5 py-16">
+    <main className="flex min-h-screen items-center justify-center p-5">
       <div className="w-full max-w-md">
         <div className="mb-8">
           <AppBrand size="lg" alignment="center" />

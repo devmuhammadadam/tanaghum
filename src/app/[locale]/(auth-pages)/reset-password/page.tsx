@@ -42,13 +42,11 @@ export default async function ResetPasswordPage() {
   }
 
   return (
-    <main className="page-container flex min-h-screen items-center justify-center py-12">
+    <main className="page-container flex min-h-screen items-center justify-center p-5">
       <div className="w-full max-w-md space-y-8">
         <AppBrand size="lg" alignment="center" />
         <header className="space-y-3 text-center">
-          <h1 className="text-3xl font-bold">
-            {t("resetPassword.title")}
-          </h1>
+          <h1 className="text-3xl font-bold">{t("resetPassword.title")}</h1>
 
           <p className="text-sm leading-7 text-[var(--muted)]">
             {t("resetPassword.description")}
