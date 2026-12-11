@@ -22,7 +22,7 @@ export default async function HomePage() {
   const primaryLabel = currentUser ? t("openDashboard") : t("getStarted");
 
   const heroImage =
-    locale === "ar" ? "/images/hero-ar.webp" : "/images/hero-en.webp";
+    locale === "ar" ? "/images/hero-ar.webp" : "/images/optimized/hero-en.webp";
 
   const features = [
     {
@@ -84,7 +84,7 @@ export default async function HomePage() {
           </div>
 
           {/* Dashboard preview image */}
-          <div className="relative mx-auto mt-16 w-full max-w-[1200px] sm:mt-20">
+          <div className="relative mx-auto mt-16 hidden w-full max-w-[1200px] sm:mt-20 sm:block">
             <div
               aria-hidden="true"
               className="absolute inset-[10%] rounded-full bg-[var(--primary)] opacity-[0.12] blur-[100px]"
