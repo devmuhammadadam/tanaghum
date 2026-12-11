@@ -435,7 +435,7 @@
     "invalidExternalLink": "Please enter a valid external link.",
     "invalidExternalLinkProtocol": "External links must use HTTP or HTTPS.",
     "tooManyExternalLinks": "You can add a maximum of 10 external links.",
-    "publicPage": "My public profile",
+    "publicPage": "My profile",
     "username": "Username",
     "usernameDescription": "A unique name people can use to find and identify your profile on Tanaghum.",
     "usernameHint": "3–20 characters. Use lowercase English letters, numbers, and underscores (_) only. Cannot start or end with an underscore.",
@@ -456,7 +456,7 @@
     "usernameNextChangeAt": "You can change your username again after: {date}."
   },
   "loading": {
-    "general": "Bringing everything together...",
+    "general": "Loading...",
     "dashboard": "Preparing your workspace...",
     "project": "Loading your project...",
     "tasks": "Organizing your tasks...",
