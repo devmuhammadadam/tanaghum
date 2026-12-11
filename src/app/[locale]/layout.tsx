@@ -56,6 +56,7 @@ export async function generateMetadata({
     : "Where teams work in harmony";
 
   return {
+    metadataBase: new URL("https://tanaghum-cloud.vercel.app"),
     title: {
       default: title,
       template: isArabic ? "%s | تناغم" : "%s | Tanaghum",
