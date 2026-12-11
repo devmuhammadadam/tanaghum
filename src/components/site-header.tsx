@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { AppearanceControls } from "@/components/appearance-controls";
+import { AppBrand } from "@/components/app-brand";
 import { signOutAction } from "@/lib/auth/actions";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
@@ -29,7 +30,6 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
   const t = useTranslations("landing");
-  const app = useTranslations("app");
   const dashboard = useTranslations("dashboard");
   const appearance = useTranslations("appearance");
   const profile = useTranslations("profile");
@@ -78,12 +78,6 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
     };
   }, []);
 
-  useEffect(() => {
-    setIsMenuOpen(false);
-    setIsAccountMenuOpen(false);
-    setIsMobileAccountMenuOpen(false);
-  }, [pathname]);
-
   const displayName = currentUser?.fullName || appearance("accountFallback");
 
   const initials =
@@ -123,6 +117,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
   function closeMenu() {
     setIsMenuOpen(false);
     setIsMobileAccountMenuOpen(false);
+    setIsAccountMenuOpen(false);
   }
 
   return (
@@ -131,26 +126,8 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
         aria-label="Main navigation"
         className="mx-auto flex min-h-[4.5rem] w-[min(100%-2.5rem,1180px)] flex-wrap items-center justify-between gap-x-3 gap-y-2 max-[600px]:w-[calc(100%-1.25rem)] sm:gap-x-4"
       >
-        {/* Logo */}
-        <Link
-          href="/"
-          aria-label={app("name")}
-          className="group flex min-w-0 shrink items-center gap-2 rounded-lg text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-3"
-        >
-          <Image
-            src="/tanaghum-header.png"
-            alt=""
-            width={44}
-            height={44}
-            priority
-            aria-hidden="true"
-            className="size-10 shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.06] sm:size-11"
-          />
-
-          <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
-            {app("name")}
-          </span>
-        </Link>
+        {/* App brand */}
+        <AppBrand size="sm" onClick={closeMenu} />
 
         {/* Desktop navigation: Dashboard only */}
         <div className="hidden items-center gap-7 lg:order-2 lg:flex">
@@ -159,6 +136,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
               {!isDashboardRoute && (
                 <Link
                   href="/dashboard"
+                  onClick={closeMenu}
                   className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
                   <LayoutGrid size={18} aria-hidden="true" />
@@ -251,12 +229,13 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
           <div className="hidden items-center gap-2 md:flex">
             {!currentUser && (
               <>
-                <Link href="/login" className={controlClass}>
+                <Link href="/login" onClick={closeMenu} className={controlClass}>
                   {t("login")}
                 </Link>
 
                 <Link
                   href="/register"
+                  onClick={closeMenu}
                   className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-linear-to-br from-primary to-primary-hover px-4 py-2 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
                   {t("getStarted")}

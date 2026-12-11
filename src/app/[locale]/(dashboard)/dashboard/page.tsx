@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Layers3 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
 import DashboardProjects from "@/features/projects/components/dashboard-projects";
@@ -10,7 +9,6 @@ export default async function DashboardPage() {
   const locale = await getLocale();
   const t = await getTranslations("dashboard");
   const projectsT = await getTranslations("projects");
-  const app = await getTranslations("app");
 
   const supabase = await createClient();
 
@@ -41,25 +39,24 @@ export default async function DashboardPage() {
     user.email ||
     t("welcomeFallback");
 
-  const { data: memberships, error: membershipsError } =
-    await supabase
-      .from("project_members")
-      .select("project_id, role")
-      .eq("user_id", user.id);
+  const { data: memberships, error: membershipsError } = await supabase
+    .from("project_members")
+    .select("project_id, role")
+    .eq("user_id", user.id);
 
   if (membershipsError) {
     console.error("Failed to load project memberships:", membershipsError);
   }
 
   const projectIds = (memberships ?? []).map(
-    (membership) => membership.project_id
+    (membership) => membership.project_id,
   );
 
   const roleByProjectId = new Map(
     (memberships ?? []).map((membership) => [
       membership.project_id,
       membership.role,
-    ])
+    ]),
   );
 
   let projects: Project[] = [];
@@ -85,14 +82,6 @@ export default async function DashboardPage() {
     <main className="page-container min-h-screen py-12 sm:py-16">
       <div className="mx-auto max-w-5xl space-y-10">
         <section>
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--primary)] text-white">
-            <Layers3 size={24} />
-          </div>
-
-          <p className="section-eyebrow mt-6">
-            {app("name")}
-          </p>
-
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
             {t("welcome", { name: fullName })}
           </h1>

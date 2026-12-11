@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Layers3 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AuthForm } from "@/components/auth-form";
+import { AppBrand } from "@/components/app-brand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth");
@@ -18,7 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RegisterPage() {
   const locale = await getLocale();
   const t = await getTranslations("auth");
-  const app = await getTranslations("app");
 
   const supabase = await createClient();
   const {
@@ -33,11 +32,8 @@ export default async function RegisterPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-16">
       <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-[var(--primary)] text-white">
-            <Layers3 size={24} />
-          </span>
-          <span className="text-2xl font-bold">{app("name")}</span>
+        <div className="mb-8">
+          <AppBrand size="lg" alignment="center" />
         </div>
 
         <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-xl shadow-black/5 sm:p-9">

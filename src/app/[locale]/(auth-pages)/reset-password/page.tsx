@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
+import { AppBrand } from "@/components/app-brand";
 import { createClient } from "@/lib/supabase/server";
 import ResetPasswordForm from "@/features/auth/components/reset-password-form";
 
@@ -43,6 +44,7 @@ export default async function ResetPasswordPage() {
   return (
     <main className="page-container flex min-h-screen items-center justify-center py-12">
       <div className="w-full max-w-md space-y-8">
+        <AppBrand size="lg" alignment="center" />
         <header className="space-y-3 text-center">
           <h1 className="text-3xl font-bold">
             {t("resetPassword.title")}
