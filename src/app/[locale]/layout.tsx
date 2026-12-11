@@ -50,14 +50,40 @@ export async function generateMetadata({
   const { locale } = await params;
   const isArabic = locale === "ar";
 
+  const title = isArabic ? "تناغم" : "Tanaghum";
+  const description = isArabic
+    ? "حيث تعمل الفرق بتناغم"
+    : "Where teams work in harmony";
+
+  const image = isArabic
+    ? "/opengraph-image-ar.jpeg"
+    : "/opengraph-image-en.jpeg";
+
   return {
     title: {
-      default: isArabic ? "تناغم" : "Tanaghum",
+      default: title,
       template: isArabic ? "%s | تناغم" : "%s | Tanaghum",
     },
-    description: isArabic
-      ? "حيث تعمل الفرق بتناغم"
-      : "Where teams work in harmony",
+    description,
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      images: [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
   };
 }
 
