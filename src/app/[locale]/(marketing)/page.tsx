@@ -22,7 +22,7 @@ export default async function HomePage() {
   const primaryLabel = currentUser ? t("openDashboard") : t("getStarted");
 
   const heroImage =
-    locale === "ar" ? "/images/hero-ar.webp" : "/images/optimized/hero-en.webp";
+    locale === "ar" ? "/images/hero-ar.webp" : "/images/hero-en.webp";
 
   const features = [
     {
