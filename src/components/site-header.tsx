@@ -35,6 +35,15 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
   const profile = useTranslations("profile");
 
   const pathname = usePathname();
+
+  const isAuthRoute = [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+  ].includes(pathname);
+
+
   const isDashboardRoute =
     pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
@@ -77,6 +86,8 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
       document.removeEventListener("keydown", handleEscape);
     };
   }, []);
+
+  if (isAuthRoute) return null;
 
   const displayName = currentUser?.fullName || appearance("accountFallback");
 
