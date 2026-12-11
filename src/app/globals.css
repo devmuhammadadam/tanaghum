@@ -348,24 +348,6 @@ html[lang="ar"] .section-title {
   }
 }
 
-@keyframes loading-orbit-pulse {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.88);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes loading-orbit-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes loading-skeleton-shimmer {
   to {
     background-position: -200% 0;
@@ -374,51 +356,6 @@ html[lang="ar"] .section-title {
 
 .animate-loading-spin {
   animation: loading-spin 1s linear infinite;
-}
-
-.loading-orbit {
-  display: grid;
-  width: 76px;
-  height: 76px;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--primary-soft);
-  box-shadow: 0 0 40px var(--ring);
-  animation: loading-orbit-rotate 7s linear infinite;
-}
-
-.loading-orbit__core {
-  position: relative;
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 2px solid var(--primary);
-  border-radius: 50%;
-}
-
-.loading-orbit__core span {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--primary);
-  animation: loading-orbit-pulse 1.4s ease-in-out infinite;
-}
-
-.loading-orbit__core span:nth-child(1) {
-  transform: translateY(-13px);
-}
-
-.loading-orbit__core span:nth-child(2) {
-  transform: translateX(12px);
-  animation-delay: 0.2s;
-}
-
-.loading-orbit__core span:nth-child(3) {
-  transform: translateY(13px);
-  animation-delay: 0.4s;
 }
 
 .loading-skeleton {
@@ -434,8 +371,6 @@ html[lang="ar"] .section-title {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-loading-spin,
-  .loading-orbit,
-  .loading-orbit__core span,
   .loading-skeleton {
     animation: none !important;
   }

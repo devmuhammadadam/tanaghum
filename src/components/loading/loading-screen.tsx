@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { LoadingIndicator } from "./loading-indicator";
 
 type LoadingScreenProps = {
@@ -17,19 +18,21 @@ export function LoadingScreen({
         fullScreen ? "min-h-[70vh]" : "min-h-[320px]"
       }`}
     >
-      <div className="loading-orbit" aria-hidden="true">
-        <div className="loading-orbit__core">
-          <span />
-          <span />
-          <span />
-        </div>
-      </div>
-
       <div className="flex flex-col items-center gap-3">
-        <p className="text-lg font-semibold tracking-tight text-foreground">
-          Tanaghum
-        </p>
-        <LoadingIndicator label={message} size="sm" className="text-sm text-muted-foreground" />
+        <Image
+          src="/images/logo.webp"
+          alt=""
+          width={56}
+          height={56}
+          priority
+          aria-hidden="true"
+          className="size-12 sm:size-14 object-contain"
+        />
+        <LoadingIndicator
+          label={message}
+          size="sm"
+          className="text-sm text-muted-foreground"
+        />
       </div>
     </main>
   );
