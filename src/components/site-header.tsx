@@ -343,7 +343,7 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
                             <span>{profile("settings")}</span>
                           </Link>
 
-                          <form action={signOutAction} className="w-full">
+                          <form action={signOutAction} onSubmit={closeMenu} className="w-full">
                             <input type="hidden" name="locale" value={locale} />
                             <input type="hidden" name="returnTo" value="home" />
 
