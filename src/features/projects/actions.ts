@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   addProjectMemberSchema,
   createProjectSchema,
@@ -199,6 +200,38 @@ export async function findProjectInviteCandidateAction(
   const candidate = (data?.[0] ?? null) as ProjectMemberCandidate | null;
 
   if (!candidate) {
+    const admin = createAdminClient();
+
+    const { data: existingUser, error: profileError } = await admin
+      .from("profiles")
+      .select("id")
+      .ilike("email", validation.data.email)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Checking existing project member failed:", profileError);
+      return { status: "error", message: "candidateSearchFailed" };
+    }
+
+    if (existingUser) {
+      const { data: existingMembership, error: membershipError } =
+        await admin
+          .from("project_members")
+          .select("user_id")
+          .eq("project_id", validation.data.projectId)
+          .eq("user_id", existingUser.id)
+          .maybeSingle();
+
+      if (membershipError) {
+        console.error("Checking project membership failed:", membershipError);
+        return { status: "error", message: "candidateSearchFailed" };
+      }
+
+      if (existingMembership) {
+        return { status: "error", message: "memberAlreadyExists" };
+      }
+    }
+
     return { status: "error", message: "candidateNotFound" };
   }
 
