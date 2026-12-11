@@ -15,7 +15,7 @@ export function LoadingScreen({
       role="status"
       aria-live="polite"
       className={`flex flex-col items-center justify-center gap-6 ${
-        fullScreen ? "min-h-[70vh]" : "min-h-[320px]"
+        fullScreen ? "fixed inset-0 z-[100] min-h-dvh w-full bg-[var(--background)]" : "min-h-[320px]"
       }`}
     >
       <div className="flex flex-col items-center gap-3">
