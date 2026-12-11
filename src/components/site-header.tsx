@@ -137,26 +137,15 @@ export function SiteHeader({ locale, currentUser }: SiteHeaderProps) {
           aria-label={app("name")}
           className="group flex min-w-0 shrink items-center gap-2 rounded-lg text-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-3"
         >
-          <span
-            className="inline-flex size-10 shrink-0 items-center justify-center text-primary transition-transform duration-200 group-hover:scale-[1.06] sm:size-11"
+          <Image
+            src="/tanaghum-header.png"
+            alt=""
+            width={44}
+            height={44}
+            priority
             aria-hidden="true"
-          >
-            <svg viewBox="0 0 48 48" fill="none" className="size-full">
-              <path
-                d="M7 23.5 19.2 35.7 41 13.9"
-                stroke="currentColor"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M29.5 7.5h6.8a5 5 0 0 1 5 5v6.8"
-                stroke="currentColor"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
+            className="size-10 shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.06] sm:size-11"
+          />
 
           <span className="truncate text-lg font-extrabold tracking-tight sm:text-xl">
             {app("name")}
