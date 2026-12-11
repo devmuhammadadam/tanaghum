@@ -44,12 +44,12 @@
   --muted: #a3a3a3;
   --border: #383838;
 
-  --primary: #9333ea;
-  --primary-hover: #7e22ce;
+  --primary: #7047eb;
+  --primary-hover: #5b35d5;
   --primary-foreground: #ffffff;
-  --primary-soft: #30213f;
+  --primary-soft: #f0ebff;
 
-  --ring: color-mix(in srgb, var(--primary) 40%, transparent);
+  --ring: color-mix(in srgb, #7047eb 35%, transparent);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 18%);
   --shadow-md: 0 8px 28px rgb(0 0 0 / 25%);
 }
