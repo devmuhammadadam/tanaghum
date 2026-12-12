@@ -40,10 +40,10 @@ Current routing configuration:
 
 - `locales`: `["en", "ar"]`
 - `defaultLocale`: `"en"`
-- `localeDetection`: `true`
-- `localeCookie`: `false`
+- `localeDetection`: `false`
+- `localeCookie`: `{ maxAge: 60 * 60 * 24 * 365 }` (one year)
 
-Visiting `/` uses locale detection to direct the visitor to the appropriate supported locale, falling back to English when necessary.
+English is the configured default locale. Automatic browser locale detection is disabled; do not describe `/` as selecting a locale from the browser language.
 
 Localized URLs follow this structure:
 
@@ -123,23 +123,11 @@ Responsibilities:
 
 ### 1.6 Locale Preference Detection
 
-The current implementation uses browser language detection to determine the initial locale.
-
-A locale preference synchronization component listens for browser language changes and updates the application locale when applicable.
-
-The implementation must respect the active locale in the URL and avoid overriding an explicitly selected locale unexpectedly.
-
-Browser `languagechange` events are not guaranteed to behave identically across all browsers. Therefore, URL-based locale routing remains the reliable source for the currently displayed language.
-
-A manual language selector is planned for the application interface. Once implemented, an explicit user selection must take precedence over automatic browser detection.
+The routing configuration explicitly sets `localeDetection: false`. The active locale is determined by the localized route. A locale cookie is configured with a one-year maximum age. Do not claim browser language auto-detection or browser `languagechange` synchronization based on the inspected configuration.
 
 ## 2. Theming System
 
-Tanaghum supports three theme modes:
-
-- Light
-- Dark
-- System
+The inspected provider configuration sets Light as the default theme. The code shown does not explicitly enable System mode; document Light and Dark as the available visual themes, and treat System mode as unconfirmed until the selector/provider behavior is inspected.
 
 The theme implementation uses `@teispace/next-themes`.
 
@@ -154,10 +142,12 @@ src/components/providers.tsx
 The current provider configuration supports:
 
 - `attribute="class"`: Applies the active theme through a CSS class.
-- `defaultTheme="system"`: Uses the operating system or browser color preference by default.
-- `storage="local"`: Persists the selected theme locally.
-- `enableSystem`: Enables system theme detection.
-- `followSystem`: Allows the theme to follow system preference.
+- `defaultTheme="light"`: Sets Light as the default theme.
+- `storage="hybrid"`: Uses the provider package's hybrid storage behavior.
+- `enableColorScheme`: Enables the corresponding browser color-scheme behavior.
+- `disableTransitionOnChange`: Disables transitions while changing themes.
+
+The inspected provider does not include explicit `enableSystem` or `followSystem` props.
 - `disableTransitionOnChange`: Prevents unwanted transitions while changing themes.
 
 The provider is integrated into the localized application layout.
@@ -170,11 +160,11 @@ The intended behavior is:
 | ------ | ------------------------------------------------- |
 | Light  | Always use the light theme                        |
 | Dark   | Always use the dark theme                         |
-| System | Follow the operating system or browser preference |
+| System | Not confirmed by the inspected provider configuration |
 
-The initial theme follows the system preference.
+The configured default theme is Light.
 
-The theme provider supports local persistence and system detection. A manual theme selector in the application interface is deferred to the UI implementation stage.
+The provider uses `storage="hybrid"`. The exact persistence semantics must be confirmed against the installed provider package; System detection is not confirmed.
 
 When the manual selector is implemented:
 
@@ -254,17 +244,17 @@ The following foundation has been implemented:
 - [x] English and Arabic locale configuration.
 - [x] Locale-aware URL routing using `next-intl`.
 - [x] English default locale.
-- [x] Automatic browser locale detection.
+- [x] Browser locale detection explicitly disabled in routing configuration.
 - [x] Dynamic document language and direction attributes.
 - [x] Arabic RTL and English LTR support.
 - [x] Separate English and Arabic message dictionaries.
 - [x] Locale-aware navigation utilities.
 - [x] Request-level translation configuration.
-- [x] Browser locale preference synchronization.
-- [x] Theme provider integration.
-- [x] Light, Dark, and System theme support.
-- [x] System theme detection.
-- [x] Local theme persistence support.
+- [ ] Browser locale preference synchronization (not evidenced by the inspected routing/request files).
+- [x] Theme provider integration with Light as the configured default.
+- [ ] System theme support (not confirmed).
+- [ ] System theme detection (not confirmed).
+- [x] Provider configured with `storage="hybrid"`; exact persistence behavior should be confirmed against the installed provider documentation/runtime.
 - [x] Global theme-aware styling foundation.
 
 ### Deferred to UI Implementation
@@ -288,9 +278,19 @@ The implementation must satisfy the following checks:
 - Translation messages are available for both locales.
 - Switching between localized routes preserves the correct direction.
 - Light and Dark themes render correctly.
-- System mode follows the operating system or browser preference.
+- If System mode is implemented, verify that it follows the operating system or browser preference.
 - Theme persistence works across page reloads.
 - RTL layouts do not introduce horizontal overflow or broken alignment.
 - Locale and theme initialization do not introduce avoidable hydration errors.
 
-**Implementation status:** The internationalization and theming foundation is implemented. Manual user-facing language and theme controls, along with feature-specific RTL/LTR verification, remain part of subsequent UI development.
+**Implementation status:** Repository evidence confirms English/Arabic routing, English default locale, disabled browser locale detection, one-year locale cookie, request-level message loading with fallback to the default locale, and a theme provider configured with Light default and hybrid storage. System mode and browser locale synchronization are not confirmed by the inspected files. Manual user-facing language and theme controls, along with feature-specific RTL/LTR verification, remain part of subsequent UI development.
+
+## 7. Repository Evidence Snapshot (12 December 2026)
+
+Verified from the supplied source excerpts:
+
+- `src/i18n/routing.ts` declares `locales: ["en", "ar"]`, `defaultLocale: "en"`, `localeDetection: false`, and a locale cookie with a one-year `maxAge`.
+- `src/i18n/request.ts` validates the requested locale with `hasLocale`, falls back to `routing.defaultLocale`, and loads `messages/${locale}.json`.
+- `src/components/providers.tsx` configures `attribute="class"`, `defaultTheme="light"`, `storage="hybrid"`, `enableColorScheme`, and `disableTransitionOnChange`.
+- The inspected provider does not explicitly set `enableSystem` or `followSystem`. Do not claim System mode is supported without further evidence.
+

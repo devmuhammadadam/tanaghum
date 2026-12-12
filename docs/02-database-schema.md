@@ -10,7 +10,7 @@ Tanaghum uses an independent project-based model. There is no Workspace entity o
 
 The database is the source of truth for data integrity and authorization. Frontend checks are for user experience only; server-side authorization and PostgreSQL RLS must enforce access rules.
 
-The MVP database contains six application tables:
+The initial schema migration creates six core application tables. Subsequent migrations extend the model; the current repository contains ten application-owned tables:
 
 1. `profiles`
 2. `projects`
@@ -18,6 +18,10 @@ The MVP database contains six application tables:
 4. `tasks`
 5. `task_comments`
 6. `notifications`
+7. `project_member_history`
+8. `project_join_requests`
+9. `project_join_request_rejections`
+10. `username_reservations`
 
 Supabase's built-in `auth.users` remains the authentication source and is not duplicated as an application-owned table.
 
@@ -190,7 +194,7 @@ Public visibility never grants write permissions.
 
 The project roles are `owner`, `admin`, and `member`.
 
-- `owner`: highest project authority; can manage project information, membership within role boundaries, and all tasks. Ownership transfer is a protected atomic operation. The owner cannot delete the project or leave while still owning it in the MVP.
+- `owner`: highest project authority; can manage project information, membership within role boundaries, and all tasks. Ownership transfer is a protected atomic operation. The owner may delete the project through the owner-restricted `delete_project` operation. The owner cannot leave while still owning it; ownership must be transferred first.
 - `admin`: can manage project information, members within permitted role boundaries, and all tasks. Cannot change or transfer ownership, delete the project, or override owner-only restrictions.
 - `member`: can view all project tasks and create tasks. Can edit tasks they created or tasks assigned to them. Cannot manage project membership or project-level settings.
 
@@ -294,9 +298,53 @@ The production Tanaghum Supabase project must remain untouched unless the user e
 
 Never place the service-role key in client-side code or expose it through a `NEXT_PUBLIC_` environment variable.
 
-## 9. Approval Checklist
+## 9. Current Repository Schema Extensions
 
-- [x] Six-table MVP model approved.
+The following extensions are evidenced by migration files in the repository. Their presence does not by itself prove application to the test database.
+
+### 9.1 `project_member_history`
+
+Stores a project-scoped historical identity for former contributors. The migration adds a unique project/user relationship and supporting indexes. The historical row is retained while referenced by task creator or comment author history; cleanup logic removes unused history records. The migration sets the profile reference to `NULL` when the corresponding profile is deleted and removes history with its project.
+
+### 9.2 Historical task and comment authorship
+
+- `tasks.creator_history_id` references the historical contributor record together with the project identifier.
+- `task_comments.author_history_id` references the historical contributor record.
+- Migration logic backfills historical contributor records for existing task creators and comment authors.
+- Trigger functions maintain historical attribution for new/updated task and comment records.
+
+### 9.3 Project join requests
+
+`project_join_requests` stores requests to join projects. `project_join_request_rejections` stores rejection records. The migration set includes RPC operations for submitting, cancelling, accepting, rejecting, listing, and counting requests, plus a separate migration for the current user's request status and a Realtime-related migration.
+
+### 9.4 Profile and username extensions
+
+Later migrations add public member profile support, external-link validation, username storage/integration, and a public profile lookup by username. The application profile types also include `bio`, `contact_email`, `phone`, and `external_links`. Do not infer per-field public visibility controls unless a dedicated visibility field/policy is confirmed.
+
+### 9.5 `username_reservations`
+
+Stores temporary reservations for usernames that users have changed, preventing another account from immediately claiming a recently released username.
+
+| Column | Purpose |
+| --- | --- |
+| `username` | Primary key; the reserved username. |
+| `user_id` | Required reference to `auth.users.id`; cascades on Auth-user deletion. |
+| `reserved_until` | Required timestamp after which the reservation expires. |
+| `created_at` | Reservation creation timestamp; defaults to `now()`. |
+
+The table enforces the username format with the constraint `username_reservations_format`, using the pattern `^[a-z0-9][a-z0-9_]{1,18}[a-z0-9]$` (3–20 lowercase letters, digits, or underscores, with an alphanumeric first and last character).
+
+RLS is enabled. All table privileges are revoked from `PUBLIC`, `anon`, `authenticated`, and `service_role`; the migration explicitly documents that there is no direct API access to this table. Username reservation and release are handled through controlled database functions in the username migration. The migration describes the previous username as reserved for 30 days; the reservation is considered active while `reserved_until > now()`.
+
+The table's presence in migration `20261210120000_usernames.sql` establishes that its schema is present in the repository. It does not, by itself, establish that this migration was applied to the test database or that the reservation lifecycle has been fully tested.
+
+### 9.6 Service-role lookup permissions
+
+Migration `20261211235402_grant_service_role_member_lookup.sql` grants `service_role` column-level `SELECT` on `profiles(id, email)` and `project_members(project_id, user_id)`. Its stated purpose is server-only lookup. It does not grant these permissions to `anon` or `authenticated`.
+
+## 10. Approval Checklist
+
+- [x] Six-table initial core model approved; later migrations extend it with four application tables, bringing the repository schema to ten application-owned tables.
 - [x] Project ownership invariant approved.
 - [x] Public/private project visibility rules approved.
 - [x] Default project visibility (`public`) approved.
@@ -310,4 +358,6 @@ Never place the service-role key in client-side code or expose it through a `NEX
 
 **Approval:** The user approved this database schema and security design on 2 December 2026. The default project visibility, profile privacy rules, and notification structure have been resolved through the subsequent decisions documented above.
 
-**Implementation status:** This approval authorizes proceeding to SQL design and testing on the designated Supabase test project only. It does not authorize applying migrations to the production Tanaghum Supabase project. Any additional implementation details must be reviewed before executable migrations are written.
+**Implementation status:** The repository contains migration files for the initial schema and later extensions. On 12 December 2026, the user supplied a successful remote-application result for migration `20261211235402_grant_service_role_member_lookup.sql`; the supplied context does not establish the complete applied-migration state for all 24 files. The migration target reported for that recent operation was the test project. Production remains protected and must not receive migrations without explicit approval.
+
+**Verification status:** No complete database test report was supplied in the current inspection. Do not label all schema constraints, RLS policies, RPCs, or triggers as verified solely because migration files exist.

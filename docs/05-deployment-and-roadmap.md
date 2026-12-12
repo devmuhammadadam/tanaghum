@@ -69,11 +69,11 @@ After configuring the Vercel deployment:
 Tanaghum maintains separate Supabase projects:
 
 - **Test project:** `tanaghum-test`
-  - Reference: `istaaxublqgtaqqrppgt`
+  - Reference: `sliftitwjcynlkzhhkve`
   - Used for migrations, database experiments, and security verification.
 
 - **Production project:** `tanaghum`
-  - Reference: `qmrnpgcivglqeqyxaack`
+  - Reference: `ooitqgzxogygqdabbohg`
   - Reserved for production use.
 
 The following rules are mandatory:
@@ -136,20 +136,38 @@ Common commit prefixes:
 - `test:` — Tests and verification.
 - `chore:` — Maintenance and configuration tasks.
 
-### Completed Milestones
+### Latest Repository Snapshot (12 December 2026)
 
-The following commits represent the project's current development history:
+The inspected local repository was on `main`, with a clean working tree. `HEAD` and `origin/main` both pointed to `c3157c73f6efabd07b8612b17bc34bdb8d5efa74`; `git rev-list --left-right --count origin/main...HEAD` returned `0 0`.
 
-| Commit    | Description                                                             |
-| --------- | ----------------------------------------------------------------------- |
-| `72ef225` | `chore(init): scaffold Tanaghum project`                                |
-| `a75325e` | `feat(db): add initial schema, RLS policies, and security verification` |
-| `2ad7e78` | `feat(i18n): add Arabic/English routing and system theme support`       |
-| `2577f84` | `docs: finalize architecture database and i18n documentation`           |
+Latest ten commits supplied by the user:
 
-Future completed features should be committed and pushed independently rather than accumulating unrelated changes into one large commit.
+| Commit | Date | Subject |
+|---|---|---|
+| `c3157c7` | 2026-12-12 | `feat(seo): add metadata and search engine directives` |
+| `703cc08` | 2026-12-12 | `fix(notifications): keep notification panel within mobile viewport` |
+| `327f7dc` | 2026-12-12 | `fix(theme): correct primary soft colors in dark mode` |
+| `32d9826` | 2026-12-12 | `refactor(projects): move project card into feature` |
+| `cb700e7` | 2026-12-12 | `refactor(auth): move auth form into feature` |
+| `de931e6` | 2026-12-12 | `chore: remove unused verification scripts` |
+| `c021569` | 2026-12-12 | `change status words` |
+| `aeb71a0` | 2026-12-12 | `fix: correct English hero image path` |
+| `e800355` | 2026-12-12 | `fix: close mobile menu on sign out` |
+| `2acbe3a` | 2026-12-12 | `fix: center fullscreen loading screen` |
 
-## 7. Post-MVP Roadmap (Future Enhancements)
+This replaces the obsolete historical commit table. Future features should continue to be committed and pushed independently.
+
+## 7. Current Repository and Migration Status
+
+- The repository scan found 24 migration files, ending with `20261211235402_grant_service_role_member_lookup.sql`.
+- The user supplied the successful remote migration output for `20261211235402_grant_service_role_member_lookup.sql`. It grants `service_role` column-level read access to `profiles(id, email)` and `project_members(project_id, user_id)` for server-only lookups.
+- This recent successful apply does not establish that all earlier migrations are applied to the test database.
+- The test project is `tanaghum-test` (`sliftitwjcynlkzhhkve`). The production project is `tanaghum` (`ooitqgzxogygqdabbohg`). Production migrations require explicit user approval.
+- The repository scan found no files matching `*.test.*` or `*.spec.*`. This is not proof that no manual tests were performed.
+- The supplied inspection did not execute lint, TypeScript, production build, browser, or database test commands. Their status remains unknown.
+- Package scripts currently include `dev`, `build`, `start`, and `lint`; there is no dedicated `test` script in the supplied package output.
+
+## 8. Post-MVP Roadmap (Future Enhancements)
 
 The following features are planned for future development and are not part of the current MVP scope.
 
@@ -158,7 +176,7 @@ The following features are planned for future development and are not part of th
 - [ ] **Due Dates & Reminders:** Add task deadlines, overdue indicators, and reminder functionality.
 - [ ] **Drag-and-Drop Support:** Integrate `@dnd-kit` to support Kanban drag-and-drop interactions, with proper RTL support and collision detection.
 
-## 8. Roadmap and Release Principles
+## 9. Roadmap and Release Principles
 
 Future enhancements must not delay completion of the agreed MVP scope.
 
@@ -173,3 +191,8 @@ Each future feature should have:
 Database changes must follow the test-first migration workflow and security verification requirements.
 
 Production deployments and database modifications must be handled carefully, with explicit verification before release.
+
+## 10. Documentation Status Rules
+
+For each feature, distinguish specification approval, implementation present in the repository, migration file presence, application to the test database, and functional/security verification. Never infer the latter two from source files or Git commits alone.
+

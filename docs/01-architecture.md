@@ -180,7 +180,7 @@ It includes:
 2. Short introduction explaining the problem Tanaghum solves.
 3. Main feature highlights.
 4. A brief explanation of how the application works.
-5. Registration and demo access calls to action.
+5. Registration and login calls to action.
 6. Footer with relevant navigation and product information.
 
 The design must communicate the product clearly without unnecessary sections or excessive marketing content.
@@ -239,30 +239,6 @@ Profiles contain the information needed by the application, such as:
 - Relevant timestamps.
 
 The exact profile fields are defined in `02-database-schema.md`.
-
-## 5.3 Demo Account
-
-A single shared demo account is planned for reviewers.
-
-**Planned demo credentials:**
-
-- Email: `demo@tanaghum.app`
-- Password: `Demo1234!`
-
-Requirements:
-
-- The account must be provisioned in Supabase Auth before demo access is announced as available.
-- Its associated profile and initial demonstration data must be prepared.
-- Reviewers must be able to access the same shared account.
-- The demo account must not require reviewers to create their own accounts.
-- The application must never expose a Supabase service-role key to the browser.
-- Demo access must follow the same database authorization rules as normal accounts.
-
-The demo account is shared, so changes made by one reviewer may be visible to other reviewers.
-
-A separate data-reset or read-only mechanism is not included in the MVP unless introduced as an additional requirement.
-
-The existence of this specification does not mean that the demo account has already been provisioned.
 
 ---
 
@@ -601,23 +577,19 @@ Users can select:
 
 The selected locale must be applied consistently throughout the application.
 
-The initial localization foundation supports English and Arabic routing and browser-language detection. A manual language selector and persistent user-selected language preference will be implemented as part of the application interface.
+The current routing foundation supports English and Arabic. Browser locale detection is disabled; the default locale is English and a one-year locale cookie is configured.
 
-Once a user makes a manual language selection, it must take precedence over automatic browser-language detection.
+The active locale is determined by the localized URL.
 
 ## 10.2 Theme Preference
 
-Users can select:
-
-- Light mode.
-- Dark mode.
-- System preference, where supported.
+The inspected provider configures Light as the default theme. Light and Dark are the documented visual themes; System mode is not confirmed by the inspected provider configuration.
 
 Theme selection must be applied consistently across pages and reusable components.
 
-The current theme foundation supports light, dark, and system modes through the theme provider. Manual theme controls will be provided through the application interface.
+The provider uses class-based theming and `storage="hybrid"`. The inspected configuration does not explicitly enable System mode.
 
-A manual theme selection must take precedence over system preference and remain persistent across visits.
+Theme persistence behavior follows the configured provider storage mode and should be verified against the installed provider package.
 
 ## 10.3 Profile Settings
 
@@ -642,18 +614,14 @@ Requirements:
 
 - Locale-based routing.
 - English is the default locale.
-- Browser-language detection is supported.
+- Browser locale detection is disabled (`localeDetection: false`).
 - Arabic uses RTL direction.
 - English uses LTR direction.
 - All user-facing interface text must be localized.
 - Avoid hardcoded UI strings in feature components.
 - Translation dictionaries are maintained separately.
 
-The current routing foundation uses the English default locale, supports locale detection, and disables the locale cookie.
-
-The application also includes browser-language synchronization. Its behavior depends on browser support for the `languagechange` event.
-
-A future manual language selection must take precedence over automatic browser-language detection.
+The current routing configuration uses English as the default locale, disables browser locale detection, and configures a one-year locale cookie. Request configuration validates the locale and falls back to English when unsupported.
 
 ## 11.2 Direction Handling
 
@@ -668,11 +636,7 @@ Direction must be applied at the document level and respected by the entire inte
 
 Use `@teispace/next-themes`.
 
-Supported modes:
-
-- Light.
-- Dark.
-- System preference.
+The provider is configured with `defaultTheme="light"`, `storage="hybrid"`, `attribute="class"`, `enableColorScheme`, and `disableTransitionOnChange`. System mode is not confirmed by the inspected provider configuration.
 
 Requirements:
 
@@ -683,7 +647,7 @@ Requirements:
 - Persist manual theme preferences.
 - Follow system preference when the user has not selected a manual preference.
 
-The theme provider is configured to support class-based theming, local persistence, and system preference synchronization.
+The theme provider is configured for class-based theming and hybrid storage. Exact persistence behavior and System mode support require runtime/package verification.
 
 ## 11.4 RTL and Responsive Design
 
@@ -961,7 +925,6 @@ The exact environment variables are documented in `.env.example` and `README.md`
 | --------------------------------- | -------- |
 | Public landing page               | Yes      |
 | User registration and login       | Yes      |
-| Shared demo account               | Yes      |
 | User profiles                     | Yes      |
 | Dashboard                         | Yes      |
 | Independent projects              | Yes      |
@@ -1133,7 +1096,7 @@ These features must be evaluated independently and should not delay the defined 
 | Project creator role       | Owner                                         |
 | Project roles              | Owner / Admin / Member                        |
 | Ownership transfer         | Supported                                     |
-| Project deletion           | Not allowed in MVP                            |
+| Project deletion           | Owner-only through `delete_project`           |
 | Member task editing        | Assigned tasks or tasks created by the member |
 | Task statuses              | todo / in_progress / done                     |
 | Task priorities            | low / medium / high                           |
@@ -1147,9 +1110,8 @@ These features must be evaluated independently and should not delay the defined 
 | Languages                  | English / Arabic                              |
 | Default locale             | English                                       |
 | Text direction             | LTR / RTL                                     |
-| Themes                     | Light / Dark / System                         |
+| Themes                     | Light / Dark (System mode not confirmed)      |
 | Theme provider             | @teispace/next-themes                         |
-| Demo account               | One shared account                            |
 | Deployment                 | Vercel + Supabase                             |
 
 ---
@@ -1179,3 +1141,25 @@ This architecture document is ready for final approval when:
 **Document Status:** Approved
 
 **Architecture Principle:** The implementation must follow this document. Any change to the agreed scope, data model, or permissions must be documented and approved before it is introduced.
+
+## 23. Repository Implementation Snapshot (12 December 2026)
+
+This section records observed repository evidence, not a claim that every workflow has passed functional testing.
+
+- Git branch: `main`; working tree clean; local `HEAD` and `origin/main` both point to `c3157c73f6efabd07b8612b17bc34bdb8d5efa74` at the time of inspection.
+- Application uses Next.js `16.4.6`, React `19.3.0`, Supabase JS `^2.120.0`, `next-intl` `^4.16.2`, and `@teispace/next-themes` `^3.1.1`.
+- The repository is organized under `src/features` for account, auth, notifications, profile, projects, and tasks; localized routes are under `src/app/[locale]`.
+- Account deletion, project deletion, ownership transfer, leaving projects, project join requests, public member profiles, task comments, and the three task filters have implementation files/actions present.
+- The task board implements priority, assignee, and creator filters; keyword search is not evidenced by the inspected component.
+- The repository contains 24 migration files through `20261211235402_grant_service_role_member_lookup.sql`.
+- No `*.test.*` or `*.spec.*` files were found by the supplied repository scan. This does not rule out manual testing or other verification methods.
+- The supplied inspection did not run `npm run lint`, `npx tsc --noEmit`, `npm run build`, browser tests, or database policy tests. Their current pass/fail state is therefore unknown.
+
+### Evidence labels
+
+- **Spec approved:** a product or architecture decision has been agreed.
+- **Implementation present:** relevant code or migration files are present in the inspected repository.
+- **Migration file present:** a SQL migration exists in the repository; this alone does not prove it has been applied.
+- **Applied to test database:** record only when supported by an explicit successful apply result or database migration history.
+- **Verified:** record only when a reproducible test or explicit verification result is available.
+

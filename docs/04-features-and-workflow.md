@@ -1,7 +1,7 @@
 # 04. Features & Core Workflows — Tanaghum (تناغم)
 
-> **Status:** Approved
-> **Project:** Tanaghum (تناغم)
+> **Status:** Approved  
+> **Project:** Tanaghum (تناغم)  
 > **Scope:** MVP Features & Core User Workflows
 
 ## 1. Landing Page
@@ -67,7 +67,7 @@ Present a brief explanation of the basic workflow:
 - Responsive across desktop, tablet, and mobile.
 - Support English and Arabic.
 - Respect LTR and RTL layout direction.
-- Follow the application's light, dark, and system theme behavior.
+- Follow the application's light and dark theme behavior.
 - Use clear navigation and accessible call-to-action controls.
 - Keep content concise and avoid unnecessary sections or repetitive marketing text.
 
@@ -132,7 +132,7 @@ Each project has three membership roles:
 - Owner and admin can manage project membership subject to role boundaries.
 - Members cannot grant themselves elevated roles or modify other members' roles.
 - Ownership transfer is supported and must preserve the consistency between `projects.owner_id` and project membership roles.
-- Project deletion is excluded from the MVP.
+- Project deletion is implemented through `delete_project`; the database migration restricts deletion to the project owner. Admins do not have project deletion permission.
 
 ### 3.4 Member Invitation & Management
 
@@ -192,10 +192,11 @@ Tasks also support three priority levels:
 
 - Initial board data is fetched on the server.
 - Filtering is performed client-side against the already-loaded board data.
-- Supported filters include:
-  - Keyword search.
+- Supported filters in the inspected task board:
   - Priority (`low`, `medium`, `high`).
-  - Assignee.
+  - Assignee, including unassigned tasks.
+  - Creator, including historical creators where available.
+- Keyword search is not evidenced in the inspected implementation.
 - Filtering should happen in memory without unnecessary database roundtrips.
 - Filtering must not bypass project visibility or membership authorization rules.
 
@@ -232,15 +233,26 @@ Tasks also support three priority levels:
 
 ## 7. User Profile & Settings
 
-- Each authenticated user has a profile associated with their Supabase Auth identity.
-- Profile information is stored in the `profiles` table.
-- Users can view and update the profile information permitted by the application.
-- Profile access must respect the privacy requirements of user data.
-- Authentication email synchronization must be handled consistently with the profile data model.
+The repository includes profile settings for username, full name, avatar, bio, contact email, phone, and external links. Username validation requires lowercase letters, digits, and underscores, with a length of 3–20 characters. External links are validated as HTTP/HTTPS URLs and limited to 10 entries. Bio is limited to 500 characters and phone to 30 characters.
 
-## 8. Internationalization & Theming
+A public member profile route is implemented using username lookup. The presence of contact email and phone in profile data types does not establish independent public visibility controls for those fields.
 
-### 8.1 Languages & Direction
+The account deletion flow requires explicit checkbox confirmation and blocks deletion when the user still owns projects. The user must transfer ownership before account deletion can proceed. The action uses the server-side admin client to delete the authenticated user and then signs out locally. Database cleanup and contribution preservation are described by the migration/code comments; end-to-end behavior still requires verification.
+
+
+
+
+## 8. Project Join Requests
+
+The repository includes user-facing request submission/cancellation and manager-side accept/reject flows, backed by database RPCs. Additional migrations provide request-status lookup and Realtime support. Treat the code path as implemented in the repository; do not label the full workflow tested without test evidence.
+
+## 9. Contribution History on Account Deletion
+
+The repository includes project-scoped historical contributor records and references from task creators and comment authors. This supports retaining attribution after an account is deleted. The migration file and application queries are present; complete database application and end-to-end verification status must be tracked separately.
+
+## 10. Internationalization & Theming
+
+### 10.1 Languages & Direction
 
 - Supported languages: English (`en`) and Arabic (`ar`).
 - Internationalization is implemented using `next-intl`.
@@ -248,23 +260,17 @@ Tasks also support three priority levels:
 - Arabic uses right-to-left (`RTL`) direction.
 - Language routing and document direction must remain synchronized.
 
-### 8.2 Theme Modes
+### 10.2 Theme Modes
 
-The application supports:
+The inspected provider configuration sets Light as the default theme and uses hybrid storage. Light and Dark are available visual themes; System mode is not confirmed by the supplied provider code.
 
-- Light mode.
-- Dark mode.
-- System mode.
-
-The system preference is used as the default theme. Manual theme selection is part of the planned interface experience and must persist when implemented.
-
-### 8.3 Responsive Design
+### 10.3 Responsive Design
 
 - The application must work across desktop, tablet, and mobile screen sizes.
 - Layouts and interactive controls must support both RTL and LTR.
 - Components should use logical CSS properties where appropriate to avoid direction-specific layout bugs.
 
-## 9. Data Access & Security Principles
+## 11. Data Access & Security Principles
 
 - Supabase Row Level Security (RLS) is the primary database-level authorization boundary.
 - Server-side validation and authorization must complement RLS.
@@ -277,7 +283,7 @@ The system preference is used as the default theme. Manual theme selection is pa
 - All mutations must preserve database integrity and the defined project membership invariants.
 - Member removal must clear that member's task assignments within the affected project atomically.
 
-## 10. MVP Feature Summary
+## 12. MVP Feature Summary
 
 The MVP includes the following functional areas:
 
@@ -292,19 +298,19 @@ The MVP includes the following functional areas:
 9. Task priorities and client-side filtering.
 10. Task comments.
 11. Persistent in-app notifications with Realtime delivery.
-12. User settings.
-13. English and Arabic localization.
-14. RTL and LTR layouts.
-15. Light, dark, and system themes.
-16. Responsive application interface.
+12. User profile settings and public member profile.
+13. Project join requests.
+14. Account deletion with ownership guard and historical contribution support.
+15. English and Arabic localization.
+16. RTL and LTR layouts.
+17. Light and dark themes (System mode requires confirmation).
+18. Responsive application interface.
 
-## 11. Explicitly Excluded from MVP
+## 13. Explicitly Excluded from MVP
 
 The following capabilities are not part of the current MVP scope:
 
-- Demo account and one-click demo experience.
 - Public project listings or public project browsing on the landing page.
-- Project deletion.
 - Drag-and-drop Kanban interactions.
 - Email notifications.
 - Realtime collaborative editing or synchronization of all task and project changes.
