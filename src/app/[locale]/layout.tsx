@@ -52,16 +52,61 @@ export async function generateMetadata({
 
   const title = isArabic ? "تناغم" : "Tanaghum";
   const description = isArabic
-    ? "حيث تعمل الفرق بتناغم"
-    : "Where teams work in harmony";
+    ? "حيث تعمل الفرق بتناغم. نظّم المشاريع والمهام وتعاون مع فريقك في مساحة عمل واحدة."
+    : "Where teams work in harmony. Organize projects, manage tasks, and collaborate with your team in one workspace.";
+
+  const siteUrl = process.env.SITE_URL?.trim() || "https://tanaghum-cloud.vercel.app";
+  const image = isArabic ? "/images/hero-ar.webp" : "/images/hero-en.webp";
 
   return {
-    metadataBase: new URL("https://tanaghum-cloud.vercel.app"),
+    metadataBase: new URL(siteUrl),
     title: {
       default: title,
       template: isArabic ? "%s | تناغم" : "%s | Tanaghum",
     },
     description,
+    applicationName: title,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: {
+        en: "/en",
+        ar: "/ar",
+      },
+    },
+    openGraph: {
+      type: "website",
+      siteName: title,
+      title,
+      description,
+      url: `/${locale}`,
+      locale: isArabic ? "ar_EG" : "en_US",
+      alternateLocale: isArabic ? ["en_US"] : ["ar_EG"],
+      images: [
+        {
+          url: image,
+          width: 1440,
+          height: 800,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
   };
 }
 
