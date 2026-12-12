@@ -1,10 +1,9 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
 import { FolderKanban, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import ProjectCard from "@/components/project-card";
+import ProjectCard from "@/features/projects/components/project-card";
 import type {
   Project,
   ProjectRole,

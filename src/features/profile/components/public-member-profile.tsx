@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowUpRight,
@@ -12,7 +11,7 @@ import {
 
 import type { PublicMemberProfile } from "@/features/profile/types";
 import type { ProjectRole } from "@/features/projects/types";
-import ProjectCard from "@/components/project-card";
+import ProjectCard from "@/features/projects/components/project-card";
 
 type Props = {
   profile: PublicMemberProfile;
