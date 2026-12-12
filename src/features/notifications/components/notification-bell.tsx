@@ -264,7 +264,7 @@ export function NotificationBell({ userId, locale }: NotificationBellProps) {
           id="notifications-panel"
           role="dialog"
           aria-label={t("title")}
-          className="absolute end-0 top-[calc(100%+0.75rem)] z-[60] w-[min(22rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_45px_rgba(20,12,45,0.16)] sm:w-96"
+          className="fixed inset-x-2 top-[5.5rem] z-[60] max-h-[calc(100dvh-6rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_45px_rgba(20,12,45,0.16)] md:absolute md:inset-x-auto md:end-0 md:top-[calc(100%+0.75rem)] md:w-96"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
