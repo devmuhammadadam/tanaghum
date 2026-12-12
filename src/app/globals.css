@@ -20,6 +20,7 @@
   --primary-hover: #5b35d5;
   --primary-foreground: #ffffff;
   --primary-soft: #f0ebff;
+  --primary-soft-foreground: #7047eb;
 
   --ring: color-mix(in srgb, var(--primary) 35%, transparent);
   --shadow-sm: 0 1px 3px rgb(36 27 59 / 5%);
@@ -34,7 +35,7 @@
   color-scheme: light;
 }
 
-.dark {
+:root.dark {
   color-scheme: dark;
 
   --background: #171717;
@@ -47,7 +48,8 @@
   --primary: #7047eb;
   --primary-hover: #5b35d5;
   --primary-foreground: #ffffff;
-  --primary-soft: #f0ebff;
+  --primary-soft: #30264a;
+  --primary-soft-foreground: #c4b5fd;
 
   --ring: color-mix(in srgb, #7047eb 35%, transparent);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 18%);
@@ -68,6 +70,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);

@@ -74,7 +74,7 @@ export default function EditProjectDialog({
           setState(initialState);
           setIsOpen(true);
         }}
-        className="flex size-9 items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary)]"
+        className="flex size-9 items-center justify-center rounded-xl text-[var(--muted)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--primary-soft-foreground)]"
         aria-label={t("editProject")}
         title={t("editProject")}
       >
@@ -105,7 +105,7 @@ export default function EditProjectDialog({
             </button>
 
             <div className="mb-6 flex items-center gap-3 pe-10">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
                 <Pencil size={21} />
               </div>
               <div>

@@ -39,7 +39,7 @@ export default async function PublicMemberProfileView({
 
         <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-9">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-[var(--primary-soft)] text-[var(--primary)]">
+            <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
               {profile.avatar_url ? (
                 <Image
                   src={profile.avatar_url}
@@ -77,7 +77,7 @@ export default async function PublicMemberProfileView({
                 {profile.contact_email && (
                   <a
                     href={`mailto:${profile.contact_email}`}
-                    className="flex items-center gap-3 text-sm text-[var(--muted)] transition-colors hover:text-[var(--primary)]"
+                    className="flex items-center gap-3 text-sm text-[var(--muted)] transition-colors hover:text-[var(--primary-soft-foreground)]"
                   >
                     <Mail size={18} />
                     <span dir="ltr">{profile.contact_email}</span>
@@ -87,7 +87,7 @@ export default async function PublicMemberProfileView({
                 {profile.phone && (
                   <a
                     href={`tel:${profile.phone}`}
-                    className="flex items-center gap-3 text-sm text-[var(--muted)] transition-colors hover:text-[var(--primary)]"
+                    className="flex items-center gap-3 text-sm text-[var(--muted)] transition-colors hover:text-[var(--primary-soft-foreground)]"
                   >
                     <Phone size={18} />
                     <span dir="ltr">{profile.phone}</span>
@@ -101,7 +101,7 @@ export default async function PublicMemberProfileView({
                     target="_blank"
                     rel="noopener noreferrer"
                     dir="ltr"
-                    className="flex w-fit max-w-full items-center gap-3 break-all text-sm text-[var(--primary)] hover:underline"
+                    className="flex w-fit max-w-full items-center gap-3 break-all text-sm text-[var(--primary-soft-foreground)] hover:underline"
                   >
                     <Globe size={18} className="shrink-0" />
                     <span>{link.url}</span>

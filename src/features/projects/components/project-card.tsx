@@ -36,7 +36,7 @@ export default function ProjectCard({
     <article className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start justify-between gap-3">
         <div
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]"
           aria-hidden="true"
         >
           <FolderKanban size={21} />
@@ -53,7 +53,7 @@ export default function ProjectCard({
       </div>
 
       <div>
-        <h3 className="mt-5 break-words text-lg font-bold transition group-hover:text-[var(--primary)]">
+        <h3 className="mt-5 break-words text-lg font-bold transition group-hover:text-[var(--primary-soft-foreground)]">
           {project.name}
         </h3>
 
@@ -89,7 +89,7 @@ export default function ProjectCard({
         <Link
           href={href as never}
           locale={locale as never}
-          className="inline-flex items-center justify-center rounded-xl bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--primary)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
+          className="inline-flex items-center justify-center rounded-xl bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-soft-foreground)] transition hover:bg-[var(--primary)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
         >
           {t("viewProject")}
         </Link>

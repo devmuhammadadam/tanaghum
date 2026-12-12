@@ -39,7 +39,7 @@ export default function UserIdentity({
   const content = (
     <>
       <span
-        className={`flex shrink-0 items-center justify-center overflow-hidden bg-[var(--primary-soft)] text-[var(--primary)] ${config.avatar} ${avatarClassName}`}
+        className={`flex shrink-0 items-center justify-center overflow-hidden bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)] ${config.avatar} ${avatarClassName}`}
       >
         {avatarUrl ? (
           <Image
@@ -70,7 +70,7 @@ export default function UserIdentity({
       <Link
         href={`/users/${username}`}
         aria-label={name}
-        className={`${layoutClass} rounded-md transition-colors hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary`}
+        className={`${layoutClass} rounded-md transition-colors hover:text-[var(--primary-soft-foreground)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary`}
       >
         {content}
       </Link>

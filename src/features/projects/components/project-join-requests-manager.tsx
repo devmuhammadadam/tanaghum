@@ -94,7 +94,7 @@ export default function ProjectJoinRequestsManager({
           role="status"
           className={`rounded-xl border p-4 text-sm ${
             feedback.status === "success"
-              ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+              ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]"
               : "border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--muted)]"
           }`}
         >

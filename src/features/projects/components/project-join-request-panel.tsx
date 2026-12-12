@@ -57,7 +57,7 @@ export default function ProjectJoinRequestPanel({
   return (
     <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
       <div className="flex items-start gap-4">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
           <UserPlus size={21} />
         </div>
 
@@ -103,7 +103,7 @@ export default function ProjectJoinRequestPanel({
               </button>
             ) : status === "pending" ? (
               <div className="space-y-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--primary-soft-foreground)]">
                   <Clock3 size={18} />
                   {t("joinRequestPending")}
                 </div>

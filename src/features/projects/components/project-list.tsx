@@ -42,7 +42,7 @@ export default function ProjectList({
   if (!hasProjects) {
     return (
       <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
           <FolderKanban size={26} />
         </div>
 
@@ -63,7 +63,7 @@ export default function ProjectList({
             <h3 className="text-sm font-semibold">{t("filters")}</h3>
 
             {hasActiveFilters && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--primary)]/10 px-1.5 text-xs font-semibold text-[var(--primary)]">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--primary)]/10 px-1.5 text-xs font-semibold text-[var(--primary-soft-foreground)]">
                 {activeFiltersCount}
               </span>
             )}
@@ -81,7 +81,7 @@ export default function ProjectList({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="text-xs font-semibold text-[var(--primary)] transition hover:underline"
+                className="text-xs font-semibold text-[var(--primary-soft-foreground)] transition hover:underline"
               >
                 {t("clearFilters")}
               </button>
@@ -133,7 +133,7 @@ export default function ProjectList({
 
       {projects.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
             <FolderKanban size={26} />
           </div>
 
@@ -148,7 +148,7 @@ export default function ProjectList({
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-4 text-sm font-semibold text-[var(--primary)] transition hover:underline"
+            className="mt-4 text-sm font-semibold text-[var(--primary-soft-foreground)] transition hover:underline"
           >
             {t("clearFilters")}
           </button>

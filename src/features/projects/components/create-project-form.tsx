@@ -110,7 +110,7 @@ export default function CreateProjectForm() {
             </button>
 
             <div className="mb-6 flex items-center gap-3 pe-10">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
                 <Plus size={22} />
               </div>
 

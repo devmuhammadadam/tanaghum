@@ -52,7 +52,7 @@ export default async function HomePage() {
           <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
             <h1 className="max-w-4xl text-4xl font-bold leading-[1.2] tracking-[-0.045em] sm:text-5xl lg:text-7xl">
               {t("heroTitle")}
-              <span className="mt-2 block text-[var(--primary)]">
+              <span className="mt-2 block text-[var(--primary-soft-foreground)]">
                 {t("heroHighlight")}
               </span>
             </h1>
@@ -134,7 +134,7 @@ export default async function HomePage() {
                   {/* Card Content */}
                   <div className="relative">
                     <div className="flex items-start justify-between">
-                      <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)] transition-transform duration-300 group-hover:scale-110">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)] transition-transform duration-300 group-hover:scale-110">
                         <Icon size={22} />
                       </div>
 
@@ -196,7 +196,7 @@ export default async function HomePage() {
 
             <Link
               href={primaryHref}
-              className="mt-9 inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-white px-8 text-sm font-bold text-[var(--primary)] shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-0.5 hover:bg-white/90"
+              className="mt-9 inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-white px-8 text-sm font-bold text-[var(--primary-soft-foreground)] shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-0.5 hover:bg-white/90"
             >
               {primaryLabel}
               <ArrowUpRight size={18} />

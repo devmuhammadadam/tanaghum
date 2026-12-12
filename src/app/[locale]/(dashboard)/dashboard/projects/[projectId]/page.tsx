@@ -519,7 +519,7 @@ export default async function ProjectDetailsPage({
             <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-5">
                 <div className="flex min-w-0 items-start gap-4">
-                  <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                  <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)]">
                     <FolderKanban size={27} />
                   </div>
 
@@ -605,7 +605,7 @@ export default async function ProjectDetailsPage({
                 </div>
 
                 <span
-                  className="text-3xl font-bold text-[var(--primary)]"
+                  className="text-3xl font-bold text-[var(--primary-soft-foreground)]"
                   dir="ltr"
                 >
                   {progress}%
@@ -709,7 +709,7 @@ export default async function ProjectDetailsPage({
             {/* Team overview */}
             <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
               <div className="flex items-center gap-3">
-                <Users size={21} className="text-[var(--primary)]" />
+                <Users size={21} className="text-[var(--primary-soft-foreground)]" />
                 <div>
                   <p className="section-eyebrow">{t("teamOverview")}</p>
                   <h2 className="mt-1 text-xl font-bold">
