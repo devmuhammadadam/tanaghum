@@ -12,7 +12,9 @@
 
 Tanaghum is a bilingual project and task management web application designed to help teams organize projects, coordinate responsibilities, track progress, and collaborate in one place.
 
-> **Project status:** Active development. The repository contains the MVP implementation and its supporting database migrations. Individual features and database changes should be considered complete only after their required functional and security verification.
+> **Project status:** MVP completed and deployed.
+> The application is publicly accessible, and the repository
+> includes its implementation and supporting technical documentation.
 
 ## Overview
 
